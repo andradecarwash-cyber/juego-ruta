@@ -813,7 +813,7 @@ const IW=4.4,INTRO_T=5.5;let introT=0,introS=1,introF=6,introL=8;
 function empezar(conIntro){ocultar();$('hud').classList.remove('oculto');pad.classList.toggle('oculto',!esTactil||conIntro===true);
   $('volante').classList.toggle('oculto',dirModo!=='deslizar');$('bIzq').classList.toggle('oculto',dirModo==='deslizar');$('bDer').classList.toggle('oculto',dirModo==='deslizar');
   $('bGas').classList.toggle('oculto',gasAuto);volId=null;volVal=0;perilla.style.display='none';
-  colocar(SPAWN);if(VIVO.corre)parrilla();nuevoTrafico();parts.length=0;grietas=[];rayones=[];bolsa=-1;marcas.length=0;tCarrera=0;castigo=0;nSal=0;nCho=0;cpNext=0;contraT=0;me.gas=1;me.cargando=false;avisoPoca=false;for(const l of LATAS)l.on=true;grabarReset();vivoEmpezo();estado='cuenta';cuenta=3.2;camInit=true;c3.zs=null;
+  colocar(SPAWN);if(VIVO.corre)parrilla();nuevoTrafico();parts.length=0;grietas=[];rayones=[];bolsa=-1;marcas.length=0;tCarrera=0;castigo=0;nSal=0;nCho=0;cpNext=0;contraT=0;me.gas=1;me.cargando=false;avisoPoca=false;for(const l of LATAS)l.on=true;grabarReset();vivoEmpezo();contar('partidas');presencia();estado='cuenta';cuenta=3.2;camInit=true;c3.zs=null;
   if(conIntro===true){estado='intro';introT=0;introS=ABIS[SPAWN]?-ABIS[SPAWN]:(localI>=0?localS:1);introF=6;introL=8;if(localI>=0&&localI-SPAWN<30){introS=localS;introF=localI-SPAWN;introL=SW+4.2-LANE*localS*introS;}$('saltar').classList.remove('oculto');}
   $('sub').textContent='Récord: '+fmt(getRec(vehId));audioStart();radioPlay();pintarCam();}
 function ocultar(){for(const id of['menu','pausaCapa','fin','gire'])$(id).classList.add('oculto');}
@@ -1475,7 +1475,7 @@ function cargarScript(src){return new Promise((ok,no)=>{const e=document.createE
 function tablaIniciar(){
   if(typeof window.firebase!=='undefined'&&window.firebase.firestore)return tablaListo();
   cargarScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js').then(()=>cargarScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js')).then(tablaListo).catch(()=>{TABLA.estado='sin';});}
-function tablaListo(){try{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FB_CFG);TABLA.fs=firebase.firestore();TABLA.estado='ok';subirPendientes();subirFantasmasLocales();if(salaLink)abrirSala(salaLink);}catch(e){TABLA.estado='sin';}}
+function tablaListo(){try{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FB_CFG);TABLA.fs=firebase.firestore();TABLA.estado='ok';visitaInicio();subirPendientes();subirFantasmasLocales();if(salaLink)abrirSala(salaLink);}catch(e){TABLA.estado='sin';}}
 function tablaLeer(n,v){if(!TABLA.fs)return Promise.reject(new Error('sin'));const clave=n+'-'+v;
   return TABLA.fs.collection('ruta_records').where('clave','==',clave).get().then(q=>{const L=[];q.forEach(d=>{const x=d.data();if(typeof x.ms==='number'&&x.nombre)L.push({id:d.id,nombre:String(x.nombre).slice(0,20),ms:x.ms,yo:d.id===clave+'_'+jugId});});L.sort((a,b)=>a.ms-b.ms);TABLA.cache[clave]=L;return L;});}
 function pendientes(){try{return JSON.parse(lsG('rutaCB.pend')||'[]')}catch(e){return[]}}
@@ -1664,6 +1664,18 @@ $('slNivMenos').onclick=()=>cambiarNivelSala(-1);$('slNivMas').onclick=()=>cambi
 for(const[id,v]of[['slCarro','carro'],['slDep','deportivo'],['slMoto','moto']])$(id).onclick=()=>{vehId=v;guardarPrefs();pintarMenu();escribir();pintarSala();};
 $('fantQuitar').onclick=quitarFantasma;
 $('tbLista').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fBtn');if(b)elegirFantasma(+b.dataset.k);});
+
+/* ---------- Visitas para el panel del dueño (solo conteos, nombre de piloto, vehículo y nivel) ---------- */
+const esSitio=/github\.io$/.test(location.hostname);
+function hoyTxt(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function contar(campo){if(!TABLA.fs||!esSitio)return;TABLA.fs.collection('ruta_stats').doc(hoyTxt()).set({[campo]:firebase.firestore.FieldValue.increment(1)},{merge:true}).catch(()=>{});}
+function marcarTelefono(){if(!TABLA.fs||!esSitio)return;const d=hoyTxt();if(lsG('rutaCB.dia')===d)return;lsS('rutaCB.dia',d);TABLA.fs.collection('ruta_stats').doc(d).collection('disp').doc(jugId).set({v:1}).catch(()=>{});}
+let presT=0;
+function presencia(){if(!TABLA.fs||!esSitio||document.hidden)return;presT=Date.now();
+  TABLA.fs.collection('ruta_online').doc(jugId).set({nombre:jugNombre||'',veh:vehId,nivel:estado==='menu'?0:tramo.n,modo:VIVO.corre?'vivo':estado==='menu'?'menu':'solo',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});}
+function visitaInicio(){contar('aperturas');marcarTelefono();presencia();}
+setInterval(()=>{if(Date.now()-presT>55000)presencia();},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-presT>20000)presencia();});
 let dirMenu='baja';
 function etiqueta(t){if(t.completa)return'<small>Ruta</small>Completa';return(t.dir==='baja'?'<small>Nivel</small>'+t.n:'<small>Subida</small>'+(t.n-5));}
 function pintarTramos(){const box=$('tramos');box.innerHTML='';let sel=null;

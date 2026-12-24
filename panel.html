@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f2216">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Panel · Rey de la Cuesta</title>
+<style>
+:root{--sol:#ffd84a;--verde:#7bd389}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b1a10;color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+main{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+h1{font:800 italic 26px/1.1 system-ui,sans-serif;text-transform:uppercase;margin:0;color:var(--sol)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}header img{width:44px;height:44px;border-radius:10px}header div{flex:1;min-width:0}
+header small{display:block;opacity:.7;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{background:#132b1b;border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.card h2{font:800 15px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;opacity:.85}
+.big{font:800 44px/1 system-ui,sans-serif;color:var(--verde)}.big span{font:600 15px system-ui,sans-serif;color:#fff;opacity:.75;margin-left:8px}
+ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}
+li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li i{font-style:normal;opacity:.75;font-size:14px;text-align:right}
+li .dot{width:10px;height:10px;border-radius:50%;background:var(--verde);flex:none}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;text-align:right}th:first-child,td:first-child{text-align:left;white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;opacity:.7;font-weight:700}tbody tr:nth-child(odd){background:rgba(255,255,255,.04)}tfoot td{font-weight:800;border-top:1px solid rgba(255,255,255,.2)}
+button{font:700 16px system-ui,sans-serif;border:0;border-radius:12px;padding:12px 16px;min-height:48px;cursor:pointer}
+.prim{background:var(--sol);color:#1d1600;width:100%}.sec{background:rgba(255,255,255,.12);color:#fff}
+.nota{opacity:.8;font-size:14px;margin:8px 0}.err{color:#ff9a9a}.ok{color:var(--verde)}
+.vacio{opacity:.7;font-size:15px;margin:6px 0 0}
+code{background:rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;word-break:break-all}
+ol.pasos{margin:6px 0 10px;padding-left:22px}ol.pasos li{display:list-item;background:none;padding:3px 0}
+.oculto{display:none!important}
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon-192.png" alt="" onerror="this.remove()"><div><h1>Panel del dueño</h1><small id="quien">Rey de la Cuesta</small></div><button class="sec oculto" id="salir">Salir</button></header>
+
+<section class="card" id="entrar">
+  <h2>Entrar</h2>
+  <p class="nota">Este panel es solo para usted. Entre con su cuenta de Google.</p>
+  <button class="prim" id="btnGoogle">Entrar con Google</button>
+  <p class="nota err" id="errEntrar" role="status"></p>
+</section>
+
+<section class="card oculto" id="config">
+  <h2>Falta un paso</h2>
+  <p class="nota">Ya entró, pero Firebase todavía no sabe que esta cuenta es la del dueño.</p>
+  <ol class="pasos">
+    <li>Toque <b>Copiar reglas</b>.</li>
+    <li>En Firebase, abra juego-ruta &gt; Firestore Database &gt; Reglas.</li>
+    <li>Borre todo, pegue y toque <b>Publicar</b>.</li>
+    <li>Vuelva aquí y toque <b>Ya las publiqué</b>.</li>
+  </ol>
+  <button class="prim" id="copiar1">Copiar reglas</button>
+  <p class="nota ok" id="copiado1" role="status"></p>
+  <button class="sec" id="recargar" style="width:100%;margin-top:8px">Ya las publiqué</button>
+  <p class="nota">Su código de usuario: <code id="uid"></code></p>
+</section>
+
+<div id="datos" class="oculto">
+  <section class="card">
+    <h2>Jugando ahora</h2>
+    <div class="big" id="nAhora">0<span>pilotos</span></div>
+    <ul id="ahora"></ul>
+  </section>
+  <section class="card">
+    <h2>Pasaron hoy por el juego</h2>
+    <ul id="hoy"></ul>
+  </section>
+  <section class="card">
+    <h2>Últimos 14 días</h2>
+    <table><thead><tr><th>Día</th><th>Aperturas</th><th>Teléfonos</th><th>Carreras</th></tr></thead><tbody id="dias"></tbody><tfoot><tr id="tot"></tr></tfoot></table>
+    <p class="nota">Aperturas: veces que se abrió el juego. Teléfonos: aparatos distintos ese día. Carreras: carreras empezadas, solo o en vivo.</p>
+  </section>
+  <section class="card">
+    <details><summary>Reglas de Firebase</summary>
+      <p class="nota">Si algún día hay que volver a pegar las reglas, cópielas de aquí. Ya traen su cuenta como dueño.</p>
+      <button class="sec" id="copiar2" style="width:100%">Copiar reglas</button><p class="nota ok" id="copiado2" role="status"></p>
+    </details>
+  </section>
+  <p class="nota">El juego solo guarda el nombre de piloto, el vehículo, el nivel y la hora. No guarda ubicación ni datos del teléfono.</p>
+</div>
+</main>
+<script>
+const FB_CFG={apiKey:"AIzaSyAkO1E1wrqzfF0U9RO9C23WXekv6E_59m4",authDomain:"juego-ruta.firebaseapp.com",projectId:"juego-ruta",storageBucket:"juego-ruta.firebasestorage.app",messagingSenderId:"530367278965",appId:"1:530367278965:web:4a6245486b9bf7f2ee6d3c"};
+const REGLAS="rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function dueno() {\n      return request.auth != null && request.auth.uid == '__UID__';\n    }\n    function rutaValido(id) {\n      let d = request.resource.data;\n      return d.keys().hasOnly(['nombre', 'nivel', 'veh', 'ms', 'clave', 'creado'])\n        && d.keys().hasAll(['nombre', 'nivel', 'veh', 'ms', 'clave', 'creado'])\n        && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 20\n        && d.nivel is int && d.nivel >= 1 && d.nivel <= 10\n        && d.veh in ['carro', 'moto', 'deportivo']\n        && d.ms is int && d.ms >= 60000 && d.ms <= 7200000\n        && d.clave == string(d.nivel) + '-' + d.veh\n        && id.matches(d.clave + '_[A-Za-z0-9]{16}')\n        && d.creado == request.time;\n    }\n    function fantasmaValido(id) {\n      let d = request.resource.data;\n      let rec = /databases/$(database)/documents/ruta_records/$(id);\n      return d.keys().hasOnly(['clave', 'ms', 'pts', 'creado'])\n        && d.keys().hasAll(['clave', 'ms', 'pts', 'creado'])\n        && d.clave is string && id.matches(d.clave + '_[A-Za-z0-9]{16}')\n        && d.pts is string && d.pts.size() <= 300000\n        && d.ms is int\n        && exists(rec) && get(rec).data.ms == d.ms\n        && d.creado == request.time;\n    }\n    function salaValida() {\n      let d = request.resource.data;\n      return d.keys().hasOnly(['nivel', 'ronda', 'creado'])\n        && d.keys().hasAll(['nivel', 'ronda', 'creado'])\n        && d.nivel is int && d.nivel >= 1 && d.nivel <= 10\n        && d.ronda is int && d.ronda >= 0 && d.ronda <= 100000;\n    }\n    function pilotoValido(id) {\n      let d = request.resource.data;\n      return id.matches('[A-Za-z0-9]{16}')\n        && d.keys().hasOnly(['nombre', 'veh', 'x', 'y', 'a', 'v', 'idx', 'fin', 'ronda', 'est', 'entro', 't'])\n        && d.keys().hasAll(['nombre', 'veh', 'x', 'y', 'a', 'v', 'idx', 'fin', 'ronda', 'est', 'entro', 't'])\n        && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 20\n        && d.veh in ['carro', 'moto', 'deportivo']\n        && d.est in ['sala', 'corre', 'meta', 'fuera']\n        && d.x is number && d.y is number && d.a is number && d.v is number\n        && d.idx is int && d.fin is int && d.ronda is int && d.entro is int && d.t is int;\n    }\n    match /ruta_records/{id} {\n      allow read: if true;\n      allow create: if rutaValido(id);\n      allow update: if rutaValido(id) && request.resource.data.ms < resource.data.ms;\n      allow delete: if false;\n    }\n    match /ruta_fantasmas/{id} {\n      allow read: if true;\n      allow create, update: if fantasmaValido(id);\n      allow delete: if false;\n    }\n    match /ruta_salas/{sala} {\n      allow read: if true;\n      allow create: if sala.matches('[A-Z2-9]{4}') && salaValida()\n        && request.resource.data.ronda == 0 && request.resource.data.creado == request.time;\n      allow update: if salaValida()\n        && request.resource.data.ronda >= resource.data.ronda\n        && request.resource.data.creado == resource.data.creado;\n      allow delete: if false;\n      match /jug/{id} {\n        allow read: if true;\n        allow create, update: if pilotoValido(id);\n        allow delete: if false;\n      }\n    }\n    match /ruta_stats/{dia} {\n      allow read: if dueno();\n      allow create: if dia.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')\n        && request.resource.data.keys().hasOnly(['aperturas', 'partidas'])\n        && request.resource.data.keys().size() == 1\n        && (request.resource.data.get('aperturas', 0) == 1 || request.resource.data.get('partidas', 0) == 1);\n      allow update: if request.resource.data.keys().hasOnly(['aperturas', 'partidas'])\n        && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aperturas'])\n             && request.resource.data.aperturas == resource.data.get('aperturas', 0) + 1)\n          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['partidas'])\n             && request.resource.data.partidas == resource.data.get('partidas', 0) + 1));\n      allow delete: if false;\n      match /disp/{id} {\n        allow read: if dueno();\n        allow create: if id.matches('[A-Za-z0-9]{16}')\n          && request.resource.data.keys().hasOnly(['v']) && request.resource.data.v == 1;\n        allow update, delete: if false;\n      }\n    }\n    match /ruta_online/{id} {\n      allow read: if dueno();\n      allow create, update: if id.matches('[A-Za-z0-9]{16}')\n        && request.resource.data.keys().hasOnly(['nombre', 'veh', 'nivel', 'modo', 't'])\n        && request.resource.data.keys().hasAll(['nombre', 'veh', 'nivel', 'modo', 't'])\n        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 20\n        && request.resource.data.veh in ['carro', 'moto', 'deportivo']\n        && request.resource.data.nivel is int && request.resource.data.nivel >= 0 && request.resource.data.nivel <= 10\n        && request.resource.data.modo in ['menu', 'solo', 'vivo']\n        && request.resource.data.t == request.time;\n      allow delete: if false;\n    }\n  }\n}\n";
+const $=id=>document.getElementById(id);
+const VNOM={carro:'Rally',deportivo:'Deportivo',moto:'Moto'};
+const NIV=['Nivel 1','Nivel 2','Nivel 3','Nivel 4','Bajada completa','Subida 1','Subida 2','Subida 3','Subida 4','Subida completa'];
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cargar(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e);});}
+const V='https://www.gstatic.com/firebasejs/10.14.1/';
+let db,auth,unOnline=null,ONL=[],uid='';
+function ver(id){for(const x of['entrar','config','datos'])$(x).classList.toggle('oculto',x!==id);}
+function fechaTxt(d){const x=new Date();const f=k=>{const y=new Date(x);y.setDate(x.getDate()-k);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');};
+  if(d===f(0))return'Hoy';if(d===f(1))return'Ayer';const[a,m,dd]=d.split('-').map(Number);return new Date(a,m-1,dd).toLocaleDateString('es-SV',{weekday:'short',day:'numeric',month:'short'});}
+function dias(n){const L=[],x=new Date();for(let k=0;k<n;k++){const y=new Date(x);y.setDate(x.getDate()-k);L.push(y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'));}return L;}
+function hace(ms){const s=Math.max(0,Math.round(ms/1000));if(s<60)return'hace '+s+' s';const m=Math.round(s/60);if(m<60)return'hace '+m+' min';return'hace '+Math.round(m/60)+' h';}
+function donde(o){const n=NIV[(o.nivel||0)-1];return o.modo==='menu'||!n?'En el menú':(o.modo==='vivo'?'En vivo · ':'')+n;}
+function pintarOnline(){const now=Date.now();const act=ONL.filter(o=>now-o.ms<150000),dia=ONL.filter(o=>now-o.ms<864e5);
+  $('nAhora').firstChild.nodeValue=String(act.length);$('nAhora').querySelector('span').textContent=act.length===1?'piloto':'pilotos';
+  $('ahora').innerHTML=act.length?act.map(o=>'<li><span class="dot"></span><b>'+esc(o.nombre||'Sin nombre')+'</b><i>'+esc(VNOM[o.veh]||'')+' · '+esc(donde(o))+'</i></li>').join(''):'<p class="vacio">Nadie está jugando en este momento.</p>';
+  $('hoy').innerHTML=dia.length?dia.map(o=>'<li><b>'+esc(o.nombre||'Sin nombre')+'</b><i>'+hace(now-o.ms)+'</i></li>').join(''):'<p class="vacio">Nadie en las últimas 24 horas.</p>';}
+function escucharOnline(){if(unOnline)unOnline();unOnline=db.collection('ruta_online').orderBy('t','desc').limit(100).onSnapshot(q=>{ver('datos');ONL=[];q.forEach(d=>{const o=d.data();if(o.t&&o.t.toMillis)ONL.push(Object.assign(o,{ms:o.t.toMillis()}));});pintarOnline();},e=>{if(e&&e.code==='permission-denied')ver('config');else{ver('datos');$('ahora').innerHTML='<p class="vacio err">No se pudo leer. Revise su internet.</p>';}});}
+function leerDias(){const L=dias(14);let T=[0,0,0];
+  Promise.all(L.map(d=>Promise.all([db.collection('ruta_stats').doc(d).get(),db.collection('ruta_stats').doc(d).collection('disp').get()]).then(([s,q])=>{const x=s.exists?s.data():{};return[d,x.aperturas||0,q.size,x.partidas||0];})))
+   .then(R=>{$('dias').innerHTML=R.map(([d,a,t,p])=>{T[0]+=a;T[1]+=t;T[2]+=p;return'<tr><td>'+esc(fechaTxt(d))+'</td><td>'+a+'</td><td>'+t+'</td><td>'+p+'</td></tr>';}).join('');$('tot').innerHTML='<td>Total</td><td>'+T[0]+'</td><td>'+T[1]+'</td><td>'+T[2]+'</td>';})
+   .catch(e=>{if(e&&e.code==='permission-denied')ver('config');});}
+function copiarReglas(n){const txt=REGLAS.replace('__UID__',uid);const ok=()=>{$('copiado'+n).textContent='Copiadas. Ahora péguelas en Firebase.';};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(()=>respaldo(txt,ok));else respaldo(txt,ok);}
+function respaldo(txt,ok){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(e){}t.remove();}
+function errTxt(e){const c=e&&e.code||'';if(c==='auth/unauthorized-domain')return'Falta agregar andradecarwash-cyber.github.io en Firebase > Authentication > Configuración > Dominios autorizados.';
+  if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found')return'Falta activar Google en Firebase > Authentication > Método de acceso.';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return'';return'No se pudo entrar ('+c+'). Intente otra vez.';}
+cargar(V+'firebase-app-compat.js').then(()=>cargar(V+'firebase-auth-compat.js')).then(()=>cargar(V+'firebase-firestore-compat.js')).then(()=>{
+  firebase.initializeApp(FB_CFG);auth=firebase.auth();db=firebase.firestore();
+  auth.getRedirectResult().catch(e=>{$('errEntrar').textContent=errTxt(e);});
+  auth.onAuthStateChanged(u=>{if(!u){if(unOnline){unOnline();unOnline=null;}ver('entrar');$('salir').classList.add('oculto');$('quien').textContent='Rey de la Cuesta';return;}
+    uid=u.uid;$('uid').textContent=uid;$('quien').textContent=u.email||u.displayName||'';$('salir').classList.remove('oculto');escucharOnline();leerDias();});
+}).catch(()=>{$('errEntrar').textContent='No se pudo cargar. Revise su internet.';});
+$('btnGoogle').onclick=()=>{$('errEntrar').textContent='';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  auth.signInWithPopup(p).catch(e=>{const c=e&&e.code||'';if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p).catch(x=>{$('errEntrar').textContent=errTxt(x);});else $('errEntrar').textContent=errTxt(e);});};
+$('salir').onclick=()=>auth.signOut();
+$('copiar1').onclick=()=>copiarReglas(1);$('copiar2').onclick=()=>copiarReglas(2);
+$('recargar').onclick=()=>{escucharOnline();leerDias();};
+setInterval(()=>{if(ONL.length)pintarOnline();},10000);
+setInterval(()=>{if(!$('datos').classList.contains('oculto'))leerDias();},300000);
+</script>
+</body>
+</html>
