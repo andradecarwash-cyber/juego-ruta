@@ -1,0 +1,26 @@
+rules_version = '2';
+// Reglas del proyecto de Firebase juego-ruta (solo el juego, aparte del negocio).
+// Tabla de récords: cualquiera la puede ver. Cada teléfono tiene un solo registro por nivel y vehículo,
+// y solo lo puede cambiar por un tiempo mejor. Nadie lo puede borrar desde el juego.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function rutaValido(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nombre', 'nivel', 'veh', 'ms', 'clave', 'creado'])
+        && d.keys().hasAll(['nombre', 'nivel', 'veh', 'ms', 'clave', 'creado'])
+        && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 20
+        && d.nivel is int && d.nivel >= 1 && d.nivel <= 10
+        && d.veh in ['carro', 'moto']
+        && d.ms is int && d.ms >= 60000 && d.ms <= 7200000
+        && d.clave == string(d.nivel) + '-' + d.veh
+        && id.matches(d.clave + '_[A-Za-z0-9]{16}')
+        && d.creado == request.time;
+    }
+    match /ruta_records/{id} {
+      allow read: if true;
+      allow create: if rutaValido(id);
+      allow update: if rutaValido(id) && request.resource.data.ms < resource.data.ms;
+      allow delete: if false;
+    }
+  }
+}
