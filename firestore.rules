@@ -1,7 +1,4 @@
 rules_version = '2';
-// Reglas del proyecto de Firebase juego-ruta (solo el juego, aparte del negocio).
-// Tabla de récords: cualquiera la puede ver. Cada teléfono tiene un solo registro por nivel y vehículo,
-// y solo lo puede cambiar por un tiempo mejor. Nadie lo puede borrar desde el juego.
 service cloud.firestore {
   match /databases/{database}/documents {
     function rutaValido(id) {
@@ -16,11 +13,59 @@ service cloud.firestore {
         && id.matches(d.clave + '_[A-Za-z0-9]{16}')
         && d.creado == request.time;
     }
+    function fantasmaValido(id) {
+      let d = request.resource.data;
+      let rec = /databases/$(database)/documents/ruta_records/$(id);
+      return d.keys().hasOnly(['clave', 'ms', 'pts', 'creado'])
+        && d.keys().hasAll(['clave', 'ms', 'pts', 'creado'])
+        && d.clave is string && id.matches(d.clave + '_[A-Za-z0-9]{16}')
+        && d.pts is string && d.pts.size() <= 300000
+        && d.ms is int
+        && exists(rec) && get(rec).data.ms == d.ms
+        && d.creado == request.time;
+    }
+    function salaValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nivel', 'ronda', 'creado'])
+        && d.keys().hasAll(['nivel', 'ronda', 'creado'])
+        && d.nivel is int && d.nivel >= 1 && d.nivel <= 10
+        && d.ronda is int && d.ronda >= 0 && d.ronda <= 100000;
+    }
+    function pilotoValido(id) {
+      let d = request.resource.data;
+      return id.matches('[A-Za-z0-9]{16}')
+        && d.keys().hasOnly(['nombre', 'veh', 'x', 'y', 'a', 'v', 'idx', 'fin', 'ronda', 'est', 'entro', 't'])
+        && d.keys().hasAll(['nombre', 'veh', 'x', 'y', 'a', 'v', 'idx', 'fin', 'ronda', 'est', 'entro', 't'])
+        && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 20
+        && d.veh in ['carro', 'moto', 'deportivo']
+        && d.est in ['sala', 'corre', 'meta', 'fuera']
+        && d.x is number && d.y is number && d.a is number && d.v is number
+        && d.idx is int && d.fin is int && d.ronda is int && d.entro is int && d.t is int;
+    }
     match /ruta_records/{id} {
       allow read: if true;
       allow create: if rutaValido(id);
       allow update: if rutaValido(id) && request.resource.data.ms < resource.data.ms;
       allow delete: if false;
+    }
+    match /ruta_fantasmas/{id} {
+      allow read: if true;
+      allow create, update: if fantasmaValido(id);
+      allow delete: if false;
+    }
+    match /ruta_salas/{sala} {
+      allow read: if true;
+      allow create: if sala.matches('[A-Z2-9]{4}') && salaValida()
+        && request.resource.data.ronda == 0 && request.resource.data.creado == request.time;
+      allow update: if salaValida()
+        && request.resource.data.ronda >= resource.data.ronda
+        && request.resource.data.creado == resource.data.creado;
+      allow delete: if false;
+      match /jug/{id} {
+        allow read: if true;
+        allow create, update: if pilotoValido(id);
+        allow delete: if false;
+      }
     }
   }
 }

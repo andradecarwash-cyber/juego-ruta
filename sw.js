@@ -1,5 +1,5 @@
 // Rey de la Cuesta: trae siempre la versión nueva de internet; si no hay señal, usa la última guardada.
-const CACHE = 'reydelacuesta-v2';
+const CACHE = 'reydelacuesta-v3';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
