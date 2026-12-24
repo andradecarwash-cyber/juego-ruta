@@ -900,9 +900,14 @@ function reaparecer(){me.roll=0;fallCam=null;if(nCho>=3){me.cayendo=false;empeza
 
 /* ---------- Gasolina ---------- */
 let LATAS=[],GASOL=null,TANQUE=200,avisoPoca=false;
-function prepararGasolina(t){const L=FIN-START;TANQUE=Math.min(L,4600)/16*1.25;LATAS=[];GASOL=null;
-  const paso=t.completa?1500:900;let k=0;
-  for(let i=START+650;i<FIN-250;i+=paso,k++){let j=i;for(const w of WRECKS)if(Math.abs(w.i-j)<30)j=w.i+35;if(j>=FIN-200)break;const d=k%3===2?-LANE:LANE;const[x,y]=at(j,d);LATAS.push({i:j,x,y,a:ANG[j],on:true});if(k%2===0&&j+450<FIN-200){const jn=j+450,[nx,ny]=at(jn,LANE);LATAS.push({i:jn,x:nx,y:ny,a:ANG[jn],on:true,n:true});}}
+function angDif(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;}
+function prepararGasolina(t){const L=FIN-START;TANQUE=t.completa?Math.min(L,4600)/24:L/24*.8;LATAS=[];GASOL=null;
+  const sitio=(obj,dura)=>{let j=Math.round(obj);if(dura){let best=-1,bj=j;for(let c=Math.max(START+300,j-260);c<=Math.min(FIN-260,j+260);c+=5){const g=Math.abs(angDif(ANG[c],ANG[c-70]))-2*Math.abs(angDif(ANG[c+25],ANG[c]));if(g>best){best=g;bj=c;}}j=bj+12;}
+    for(const w of WRECKS)if(Math.abs(w.i-j)<30)j=w.i+35;return j;};
+  const marcas=t.completa?(()=>{const m=[];for(let i=START+900;i<FIN-500;i+=1800)m.push(i);return m;})():[START+L*.35,START+L*.7];
+  marcas.forEach((m,k)=>{const dura=k%2===1||!t.completa;const j=sitio(m,dura);if(j>=FIN-200)return;
+    const d=dura?(ABIS[j]?ABIS[j]*(RW-1.1):-LANE):LANE;const[x,y]=at(j,d);LATAS.push({i:j,x,y,a:ANG[j],on:true});
+    if(k%2===0&&j+450<FIN-200){const jn=j+450,[nx,ny]=at(jn,LANE);LATAS.push({i:jn,x:nx,y:ny,a:ANG[jn],on:true,n:true});}});
   if(t.completa){let i=Math.round(START+L*.5);while(i<FIN-400&&GS[i])i+=10;const sd=ABIS[i]?-ABIS[i]:1;const[x,y]=at(i,sd*(SW+5.5));GASOL={t:'gasolinera',i,s:sd,x,y,a:ANG[i]};
     for(const b of[Math.floor(i/20)-1,Math.floor(i/20),Math.floor(i/20)+1])if(dB[b])dB[b]=dB[b].filter(o=>Math.hypot(o.x-x,o.y-y)>10);deco=deco.filter(o=>Math.hypot(o.x-x,o.y-y)>10);
     addDeco(GASOL);LUG.push({n:'Gasolinera',i,s:sd});LUG.sort((p,q)=>p.i-q.i);}}
@@ -933,7 +938,7 @@ function fisica(dt){
   const gripMul=[1,.78,.55][sup]*(me.nitroOn?.9:1);let maxV=v.maxV*[1,.72,.42][sup]*(1+clamp(-G,0,.15)*2.5),extra=[0,1.2,3.2][sup];
   const tgt=ctrl?keys.steer:0;const rate=keys.analog?10:(tgt===0?v.steerRate*1.6:v.steerRate);
   me.st+=clamp(tgt-me.st,-rate*dt,rate*dt);
-  if(ctrl)me.gas=Math.max(0,(me.gas??1)-dt*(.3+.7*(keys.gas?1:0))/TANQUE);
+  if(ctrl)me.gas=Math.max(0,(me.gas??1)-dt*(.3+.7*(keys.gas?1:0)+(me.nitroOn?.9:0))/TANQUE);
   const gas=ctrl&&keys.gas&&me.gas>0,fr=(ctrl&&keys.freno)||estado==='fin';
   const nit=gas&&keys.nitro&&!keys.freno&&(me.nitro??1)>.005;if(nit&&!me.nitroOn)sNitro();me.nitroOn=nit;
   if(nit){me.nitro=Math.max(0,me.nitro-dt/4);maxV*=1.28;}else if(ctrl)me.nitro=Math.min(1,(me.nitro??1)+dt*.05);
@@ -972,7 +977,7 @@ function fisica(dt){
       for(const o of objs){if(Math.hypot(o.x-me.x,o.y-me.y)>12)continue;const oc=Math.cos(o.a),os=Math.sin(o.a),r=o.wid/2+.05,h=o.len/2-r;
         for(const t of[-h,0,h]){const cx=o.x+oc*t,cy=o.y+os*t;for(const[mx,my,mr]of mc)if(Math.hypot(cx-mx,cy-my)<r+mr){chocar('¡Choque!',PEN_CHOQUE);return;}}}
     }
-    for(const l of LATAS)if(l.on&&Math.abs(l.i-i)<5&&Math.hypot(l.x-me.x,l.y-me.y)<2.4){l.on=false;if(l.n){me.nitro=Math.min(1,(me.nitro??0)+.5);aviso('+ Nitro',1.2);sLata();}else{me.gas=Math.min(1,me.gas+.32);aviso('+ Gasolina',1.2);sLata();avisoPoca=me.gas<.2;}}
+    for(const l of LATAS)if(l.on&&Math.abs(l.i-i)<5&&Math.hypot(l.x-me.x,l.y-me.y)<2.4){l.on=false;if(l.n){me.nitro=Math.min(1,(me.nitro??0)+.5);aviso('+ Nitro',1.2);sLata();}else{me.gas=Math.min(1,me.gas+.35);aviso('+ Gasolina',1.2);sLata();avisoPoca=me.gas<.2;}}
     if(GASOL&&Math.abs(i-GASOL.i)<14&&Math.sign(me.d)===GASOL.s&&Math.abs(me.d)>RW-.6&&Math.abs(vF)<3){if(!me.cargando){me.cargando=true;aviso('Echando gasolina...',1.5);}me.gas=Math.min(1,me.gas+dt*.3);if(me.gas>=1&&me.cargando===true){me.cargando=2;flash('Tanque lleno',.9);}}else me.cargando=false;
     if(me.gas<.2&&!avisoPoca){avisoPoca=true;aviso('¡Poca gasolina!',2);}
     if(me.gas<=0&&Math.abs(vF)<.8){sinGasolina();return;}
@@ -1832,7 +1837,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_JUEGO='20261224203905';
+const VERSION_JUEGO='20261224212530';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 setTimeout(buscarVersion,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(estado==='menu'||estado==='pausa'))buscarVersion();});
@@ -1867,7 +1872,7 @@ cargarTramo(TRAMOS[0]);demoS=SPAWN;
 window.claude?.hot?.snapshot?.(()=>({vehId,sonido,tramo:tramo.n}));
 function boot(d){d=d||{};if(['moto','carro','deportivo'].includes(d.vehId))vehId=d.vehId;if(typeof d.sonido==='boolean')sonido=d.sonido;
   if(d.tramo&&TRAMOS[d.tramo-1]&&d.tramo!==1){cargarTramo(TRAMOS[d.tramo-1]);demoS=SPAWN;}dirMenu=tramo.dir;setVista('inicio');mostrarToque();tablaIniciar();requestAnimationFrame(t=>{last=t;loop(t);});}
-window.__juego={get estado(){return estado},me,keys,kb,cargarTramo,TRAMOS,empezar,dibujar,get N(){return N},get FIN(){return FIN},get START(){return START},get X(){return X},get Y(){return Y},
+window.__juego={get estado(){return estado},get LATAS(){return LATAS},get TANQUE(){return TANQUE},me,keys,kb,cargarTramo,TRAMOS,empezar,dibujar,get N(){return N},get FIN(){return FIN},get START(){return START},get X(){return X},get Y(){return Y},
   ang:i=>ANG[i],k:i=>K[i],radio:RAD,radioTick,radioSiguiente,setCam:m=>{camModo=m;resize();camInit=true;c3.init=true;},setVeh:v=>{vehId=v},get tramo(){return tramo},get tC(){return tCarrera},get cast(){return castigo},get nS(){return nSal},get nC(){return nCho},get traffic(){return traffic},finIntro,get deco(){return deco},get introT(){return introT},get wrecks(){return WRECKS},get ABIS(){return ABIS},get Z(){return Z},setVista,get BUS(){return BUS},get AC(){return AC}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
