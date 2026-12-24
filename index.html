@@ -5,6 +5,9 @@
 <meta name="theme-color" content="#173d22">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rey de la Cuesta</title>
 <meta name="claude:search" content="Rey de la Cuesta: juego de carreras contra el reloj en la carretera real de Ciudad Barrios a Chapeltique, con las curvas trazadas del mapa. Se elige carro de rally o moto, se escoge el nivel por tramos y se maneja sin salirse ni chocar con el tráfico o carros accidentados. Tiene cámara de atrás, desde adentro con tablero y en el capó, bajadas con barranco, una cascada, una radio con música propia, controles táctiles para el celular y teclado. Guarda el mejor tiempo de cada nivel.">
@@ -1409,7 +1412,9 @@ $('avisoFSx').onclick=()=>$('avisoFS').classList.add('oculto');
 $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarMenu();};
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
-if(/github\.io$/.test(location.hostname)){for(const[r,h]of[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png'],['icon','icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l);}}
+if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});}catch(e){}}
+// Cualquier toque (al soltar el dedo) vuelve a pedir pantalla completa si se salió
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!autoCompleta||!esTactil||enCompleta()||comoApp())return;if(e.target&&e.target.closest&&e.target.closest('#ajustes,#nomCapa,#tablaCapa,#avisoFS,input'))return;abrirCompleta().then(ok=>{if(!ok||!enCompleta())avisoCompleta();});},true);
 $('jugar').onclick=jugar;$('asiNomas').onclick=()=>empezar(true);$('saltar').onclick=finIntro;cv.addEventListener('pointerdown',()=>{if(estado==='intro')finIntro();});
 $('modoDir').onclick=()=>{dirModo=dirModo==='deslizar'?'botones':'deslizar';guardarPrefs();pintarMenu();};
 $('gasAuto').onclick=()=>{gasAuto=!gasAuto;guardarPrefs();pintarMenu();};
