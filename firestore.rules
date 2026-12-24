@@ -10,7 +10,7 @@ service cloud.firestore {
         && d.keys().hasAll(['nombre', 'nivel', 'veh', 'ms', 'clave', 'creado'])
         && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 20
         && d.nivel is int && d.nivel >= 1 && d.nivel <= 10
-        && d.veh in ['carro', 'moto']
+        && d.veh in ['carro', 'moto', 'deportivo']
         && d.ms is int && d.ms >= 60000 && d.ms <= 7200000
         && d.clave == string(d.nivel) + '-' + d.veh
         && id.matches(d.clave + '_[A-Za-z0-9]{16}')
