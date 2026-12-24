@@ -643,7 +643,14 @@ const CANC=[
   {nom:'Bajada del Chorrerón',est:'rock',bpm:132,key:52,prog:[[0,1],[5,1],[7,1],[5,1]],esc:[0,2,4,7,9],dens:.45,par:true,seed:23},
   {nom:'Dembow de La Pilita',est:'dembow',bpm:92,key:49,prog:[[0,0],[8,1],[3,1],[10,1]],esc:[0,3,5,7,10],dens:.32,par:false,seed:37},
   {nom:'Noche en Chapeltique',est:'lofi',bpm:78,key:53,prog:[[0,2],[9,3],[5,2],[7,4]],esc:[0,2,4,7,9],dens:.3,par:true,seed:51},
-  {nom:'Curvas del Guanacaste',est:'cumbia',bpm:104,key:55,prog:[[0,1],[7,1],[5,1],[7,1]],esc:[0,2,4,7,9],dens:.5,par:true,seed:67}];
+  {nom:'Curvas del Guanacaste',est:'cumbia',bpm:104,key:55,prog:[[0,1],[7,1],[5,1],[7,1]],esc:[0,2,4,7,9],dens:.5,par:true,seed:67},
+  {nom:'Electrónica del Cacahuatique',est:'electro',bpm:124,key:50,prog:[[0,0],[8,1],[3,1],[10,1]],esc:[0,3,5,7,10],dens:.42,par:true,seed:79},
+  {nom:'Norteña de la Cuesta',est:'norteno',bpm:116,key:55,prog:[[0,1],[7,1],[7,1],[0,1]],esc:[0,2,4,7,9],dens:.6,par:true,seed:83},
+  {nom:'Perreo en la Gasolinera',est:'dembow',bpm:96,key:52,prog:[[0,0],[5,0],[8,1],[7,1]],esc:[0,3,5,7,10],dens:.36,par:false,seed:97},
+  {nom:'Rock de Pie de la Cuesta',est:'rock',bpm:140,key:47,prog:[[0,1],[3,1],[5,1],[3,1]],esc:[0,3,5,7,10],dens:.5,par:true,seed:101},
+  {nom:'Luna de Ciudad Barrios',est:'lofi',bpm:72,key:51,prog:[[0,3],[5,3],[10,2],[3,2]],esc:[0,3,5,7,10],dens:.28,par:true,seed:113},
+  {nom:'Cumbia del Desvío',est:'cumbia',bpm:100,key:53,prog:[[0,1],[5,1],[0,1],[7,1]],esc:[0,2,4,7,9],dens:.58,par:true,seed:127},
+  {nom:'Ranchera del Barranco',est:'ranchera',bpm:108,key:52,prog:[[0,1],[5,1],[7,1],[0,1]],esc:[0,2,4,5,7],dens:.55,par:true,seed:131}];
 function motivo(seed,dens,par){let s=seed*7919+1;const r=()=>(s=(s*16807)%2147483647)/2147483647;const m=[];let d=5;
   for(let i=0;i<64;i++){if((par&&i%2)||r()>dens){m.push(-1);continue}d=Math.max(0,Math.min(9,d+Math.round((r()-.5)*4)));m.push(d);}
   for(let i=56;i<64;i++)m[i]=-1;m[56]=5;return m;}
@@ -688,10 +695,26 @@ function paso(t){
     if(st===0||st===10)bombo(t,.6);if(st===8)tarola(t,.35);if(st%2===0)ruido(t,.025,.035,'highpass',7000);
     if(st===0)for(const n of tri)tono(t,hz(n),'triangle',d*14,.045,1500);
     if(st===0||st===8)tono(t,hz(root-24),'sine',d*7,.4,300);
+    break;
+  case'electro':
+    if(st%4===0)bombo(t);if(st===4||st===12)ruido(t,.12,.22,'bandpass',1400,1.2);if(st%4===2)ruido(t,.07,.06,'highpass',7500);
+    if(st%4===2)tono(t,hz(root-24),'sawtooth',d*1.8,.2,850);
+    if(!intro&&st%2===0)tono(t,hz(tri[(st/2)%3]+12),'square',d*.9,.03,2600);
+    break;
+  case'norteno':
+    if(st===0)tono(t,hz(root-24),'triangle',d*3,.45,650);if(st===8)tono(t,hz(root-17),'triangle',d*3,.42,650);
+    if(st===4||st===12){tarola(t,.35);if(!intro)for(const n of tri)tono(t,hz(n),'sawtooth',d*1.1,.03,1600);}
+    if(st%4===2)ruido(t,.03,.04,'highpass',8000);
+    break;
+  case'ranchera':
+    if(st===0)tono(t,hz(root-24),'triangle',d*3,.45,650);if(st===8)tono(t,hz(root-17),'triangle',d*3,.42,650);
+    if(!intro&&(st===4||st===6||st===12||st===14))for(const n of tri)tono(t,hz(n),'triangle',d*.9,.04,1800);
+    if(st===0||st===8)bombo(t,.5);
     break;}
   if(bar>=4&&!cola){const m=(Math.floor(bar/4)%4===2)?c.B:c.A,ln=m[(bar%4)*16+st];
     if(ln>=0){const n=c.key+12+c.esc[ln%5]+12*Math.floor(ln/5);
-      tono(t,hz(n),c.est==='lofi'?'sine':c.est==='rock'?'sawtooth':'square',d*1.8,c.est==='rock'?.05:c.est==='lofi'?.09:.06,c.est==='rock'?2200:2600,c.est!=='dembow');}}
+      const ins={lofi:['sine',.09,2600],rock:['sawtooth',.05,2200],electro:['square',.05,3200],norteno:['sawtooth',.055,1900],ranchera:['square',.06,2400]}[c.est]||['square',.06,2600];
+      tono(t,hz(n),ins[0],d*1.8,ins[1],ins[2],c.est!=='dembow'&&c.est!=='electro');}}
 }
 function cortina(t){ruido(t,.5,.12,'bandpass',1500,.7);const k=CANC[RAD.cur].key;
   [[0,.45],[4,.62],[7,.79],[12,.96]].forEach(([n,dt])=>tono(t+dt,hz(72+n),'sine',.9,.12));}
@@ -700,7 +723,7 @@ function radioTick(){if(!AC||!RAD.out)return;
   while(RAD.t<AC.currentTime+.15){
     if(RAD.bar>=32){cortina(RAD.t);RAD.t+=2.2;RAD.cur=(RAD.cur+1)%CANC.length;RAD.bar=0;RAD.st=0;RAD.anuncio=RAD.t;continue;}
     paso(RAD.t);RAD.t+=60/CANC[RAD.cur].bpm/4;if(++RAD.st>=16){RAD.st=0;RAD.bar++;}}}
-function radioPlay(){if(!RAD.on||!sonido||!AC||RAD.tm)return;radioSalida();RAD.t=AC.currentTime+.1;RAD.anuncio=AC.currentTime+.2;RAD.tm=setInterval(radioTick,30);radioTick();}
+function radioPlay(){if(!RAD.on||!sonido||!AC||RAD.tm)return;radioSalida();if(noche&&CANC[RAD.cur].est!=='lofi'&&RAD.bar===0&&RAD.st===0){const k=CANC.findIndex(c=>c.est==='lofi');if(k>=0)RAD.cur=k;}RAD.t=AC.currentTime+.1;RAD.anuncio=AC.currentTime+.2;RAD.tm=setInterval(radioTick,30);radioTick();}
 function radioStop(){if(RAD.tm){clearInterval(RAD.tm);RAD.tm=null;}}
 function radioSiguiente(){if(!AC)return;radioSalida();ruido(AC.currentTime,.3,.18,'bandpass',2500,.5);RAD.cur=(RAD.cur+1)%CANC.length;RAD.bar=0;RAD.st=0;RAD.t=AC.currentTime+.3;RAD.anuncio=RAD.t;if(!RAD.tm&&estado!=='menu'&&estado!=='pausa')radioPlay();}
 function mostrarRadio(){const e=$('radioTxt');e.textContent=ESTACION+' · '+CANC[RAD.cur].nom;e.classList.add('on');RAD.hudT=4;}
@@ -1770,7 +1793,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_JUEGO='20261224173605';
+const VERSION_JUEGO='20261224174258';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 setTimeout(buscarVersion,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(estado==='menu'||estado==='pausa'))buscarVersion();});
