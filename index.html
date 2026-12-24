@@ -247,6 +247,11 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 @media (orientation:landscape) and (max-height:430px){.logo .l2{font-size:12px;margin-top:4px}.logo .corona{margin-bottom:-2px}}
 
 .tcard.full .num{font-size:28px;top:10px}.tcard.full .num small{font-size:13px}.tcard.full .mapa{padding-left:52%}
+
+html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;padding:0;overscroll-behavior:none}
+#avisoFS{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:rgba(10,22,14,.94);border:1px solid rgba(242,194,0,.6);border-radius:14px;padding:10px 8px 10px 14px;font:600 14px/1.35 Barlow,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#avisoFS b{color:#ffd84a}
+#avisoFS button{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.1);font-size:24px;line-height:1}
 </style>
 </head>
 <body>
@@ -260,6 +265,7 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
   <div id="velo"><div id="kmh">0<span>km/h</span></div><div id="agarre"><i></i></div><div id="agarreTxt">Agarre</div><div id="pend"></div></div>
 </div>
 <div id="flash"></div>
+<div id="avisoFS" class="oculto" role="status"><span>Aquí el navegador no deja la pantalla completa. Para jugar sin barras, toque los tres puntos y <b>Abrir en Chrome</b>, o use <b>Agregar a pantalla de inicio</b>.</span><button id="avisoFSx" aria-label="Cerrar aviso">×</button></div>
 <div id="radioTxt"></div>
 <button id="saltar" class="sec oculto">Saltar</button>
 
@@ -719,9 +725,12 @@ let flashT=0;function flash(txt,dur){const f=$('flash');f.textContent=txt;f.clas
 const enCompleta=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function abrirCompleta(){try{if(enCompleta())return Promise.resolve(true);const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return Promise.resolve(false);
   const p=f.call(el,{navigationUI:'hide'});return Promise.resolve(p).then(()=>{try{const o=screen.orientation;if(o&&o.lock)return o.lock('landscape').then(()=>true,()=>true);}catch(e){}return true;}).catch(()=>false);}catch(e){return Promise.resolve(false);}}
+const comoApp=()=>{try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+let avisoFSVisto=false;
+function avisoCompleta(){if(avisoFSVisto||comoApp())return;avisoFSVisto=true;const a=$('avisoFS');a.classList.remove('oculto');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.add('oculto'),9000);}
 function salirCompleta(){try{const f=document.exitFullscreen||document.webkitExitFullscreen;if(enCompleta()&&f)f.call(document);}catch(e){}}
 function jugar(){const seguir=()=>{if(esTactil&&innerHeight>innerWidth){ocultar();$('gire').classList.remove('oculto');return;}empezar(true);};
-  if(autoCompleta&&esTactil&&!enCompleta()){abrirCompleta().then(ok=>setTimeout(seguir,ok?350:0));}else seguir();}
+  if(autoCompleta&&esTactil&&!enCompleta()){abrirCompleta().then(ok=>{if(!ok||!enCompleta())avisoCompleta();setTimeout(seguir,ok?350:0);});}else seguir();}
 function finIntro(){if(estado!=='intro')return;estado='cuenta';cuenta=3.2;$('saltar').classList.add('oculto');pad.classList.toggle('oculto',!esTactil);if(introT<IW)subir();}
 function subir(){if(!AC||!sonido||!noiseBuf)return;try{const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=300;const g=AC.createGain();g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+.25);}catch(e){}}
 addEventListener('resize',()=>{if(!$('gire').classList.contains('oculto')&&innerWidth>innerHeight)empezar(true);});
@@ -1383,7 +1392,7 @@ $('vCarro').onclick=()=>{vehId='carro';pintarMenu();};
 $('vMoto').onclick=()=>{vehId='moto';pintarMenu();};
 $('tBaja').onclick=()=>{dirMenu='baja';if(tramo.dir!=='baja'){cargarTramo(TRAMOS[0]);demoS=SPAWN;camInit=true;}pintarMenu();};
 $('tSube').onclick=()=>{dirMenu='sube';if(tramo.dir!=='sube'){cargarTramo(TRAMOS[5]);demoS=SPAWN;camInit=true;}pintarMenu();};
-$('mJugar').onclick=()=>{audioStart();if(autoCompleta&&esTactil)abrirCompleta();setVista('niveles');};
+$('mJugar').onclick=()=>{audioStart();if(autoCompleta&&esTactil)abrirCompleta().then(ok=>{if(!ok||!enCompleta())avisoCompleta();});setVista('niveles');};
 $('mGarajeIni').onclick=()=>setVista('garaje');
 $('mIrGaraje').onclick=()=>setVista('garaje');
 $('mAtras').onclick=()=>setVista(menuVista==='garaje'?'niveles':'inicio');
@@ -1395,7 +1404,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){cerrarAjustes();$('tablaCapa
 $('sonido').onclick=()=>{sonido=!sonido;pintarMenu();if(sonido)audioStart();else radioStop();};
 $('radioBtn').onclick=$('radioPausa').onclick=()=>{RAD.on=!RAD.on;guardarPrefs();if(!RAD.on)radioStop();pintarRadio();};
 $('radioHud').onclick=()=>{audioStart();if(!RAD.on){RAD.on=true;guardarPrefs();radioPlay();mostrarRadio();}else radioSiguiente();pintarRadio();};
-$('completa').onclick=()=>{if(enCompleta())salirCompleta();else abrirCompleta();};
+$('completa').onclick=()=>{if(enCompleta())salirCompleta();else abrirCompleta().then(ok=>{if(!ok||!enCompleta()){avisoFSVisto=false;avisoCompleta();}});};
+$('avisoFSx').onclick=()=>$('avisoFS').classList.add('oculto');
 $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarMenu();};
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
