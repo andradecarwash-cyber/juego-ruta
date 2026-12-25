@@ -513,7 +513,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
       <button class="opt" id="autoCompleta" aria-pressed="true"><span>Pantalla completa al jugar</span><em>Sí</em></button>
       <button class="opt" id="completa"><span>Pantalla completa</span><em>Activar</em></button>
       <h3>Cómo jugar</h3>
-      <p class="ayuda" id="ayuda">En el celular: deslice el pulgar izquierdo a los lados para girar, y use GAS y FRENO con el pulgar derecho. Se juega mejor con el teléfono acostado. Con NITRO, encima del GAS, el carro acelera más fuerte mientras lo mantiene apretado (no hace falta apretar el GAS a la vez); cuidado con la <b>policía de tránsito</b>: si pasa por donde está a más de 70 km/h o choca cerca, lo persigue, y si lo alcanza le cobra 30 monedas y 5 segundos; en el <b>Taller</b> del garaje gaste sus monedas en mejoras y pintura; para hacer <b>drift</b>, en una curva con velocidad gire fuerte y toque el FRENO un instante, luego siga con el GAS; se recarga solo despacio y con las botellas azules de la carretera. En las curvas cuesta más agarrar. Arriba están los botones de la cámara (de atrás, desde adentro o en el capó) y de la radio, que con cada toque pasa a otra canción (funciona aunque tenga el dedo en el GAS). El mapa de la esquina gira con usted y marca controles, gasolina, nitro, tráfico y patrullas; tóquelo para ver la ruta completa.</p>
+      <p class="ayuda" id="ayuda">En el celular: deslice el pulgar izquierdo a los lados para girar, y use GAS y FRENO con el pulgar derecho. Se juega mejor con el teléfono acostado. Con NITRO, encima del GAS, el carro acelera más fuerte mientras lo mantiene apretado (no hace falta apretar el GAS a la vez); cuidado con la <b>policía de tránsito</b>: si pasa por donde está a más de 70 km/h o choca cerca, lo persigue, lo rebasa y se le cruza adelante para detenerlo; si lo detiene le cobra 30 monedas y 5 segundos, y si usted la esquiva se escapa; en el <b>Taller</b> del garaje gaste sus monedas en mejoras y pintura; para hacer <b>drift</b>, en una curva con velocidad gire fuerte y toque el FRENO un instante, luego siga con el GAS; se recarga solo despacio y con las botellas azules de la carretera. En las curvas cuesta más agarrar. Arriba están los botones de la cámara (de atrás, desde adentro o en el capó) y de la radio, que con cada toque pasa a otra canción (funciona aunque tenga el dedo en el GAS). El mapa de la esquina gira con usted y marca controles, gasolina, nitro, tráfico y patrullas; tóquelo para ver la ruta completa.</p>
       <p class="ayuda">Salirse de la carretera suma 3 segundos, chocar suma 5 y caer al barranco suma 8. Gana el mejor tiempo.</p>
       <p class="nota">Curvas trazadas de las capturas de Google Maps de la Av. Gerardo Barrios, entre Andrade Detailing y el centro de Chapeltique, de bajada o de subida. Las alturas del camino y los cerros salen de datos de satélite, con las lomas pequeñas suavizadas.</p>
       <p class="nota">Alturas: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, del programa Copernicus de la Unión Europea y la ESA.</p>
@@ -870,8 +870,8 @@ function nuevoTrafico(){
 function sBocina(){if(!AC||!sonido)return;try{const t=AC.currentTime;for(const[f,d]of[[392,0],[466,0],[392,.32],[466,.32]]){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(.07,t+d+.02);g.gain.setValueAtTime(.07,t+d+.2);g.gain.linearRampToValueAtTime(.0001,t+d+.24);o.connect(g).connect(BUS.sfx);o.start(t+d);o.stop(t+d+.26);}}catch(e){}}
 const COLS_T=['#e8e8e8','#2b2b2b','#3d6fb6','#b8b8b8','#6b8e23','#7b2d26','#e0a526','#c0392b'];
 function cuesta(c){if(c.type!=='bus'&&c.type!=='rastra'&&c.type!=='camion')return 1;const i=clamp(Math.floor(c.s),6,N-7);const sl=(Z[i+6]-Z[i-6])/12*c.dir;return sl>.02?Math.max(.45,1-(sl-.02)*7):1;}
-const VEL_MAX=19.5,MULTA=30;
-function multar(p){p.pst='listo';p.v=0;castigo+=5;const m=tv(vehId),q=Math.min(m.mon,MULTA);m.mon-=q;guardarTaller();const d=me.monDet||(me.monDet={});d.multa=d.multa||{n:0,c:0};d.multa.n++;d.multa.c+=q;
+const VEL_MAX=19.5,MULTA=30;let poliFreno=0,psPer=null;
+function multar(p){poliFreno=0;p.pst='listo';p.v=0;castigo+=5;const m=tv(vehId),q=Math.min(m.mon,MULTA);m.mon-=q;guardarTaller();const d=me.monDet||(me.monDet={});d.multa=d.multa||{n:0,c:0};d.multa.n++;d.multa.c+=q;
   popMon('-'+q+' Multa de tránsito',true);aviso('¡Lo alcanzó la policía! +5 s de castigo',2.2);}
 function policia(dt){const corre=estado==='carrera';
   for(const p of traffic){if(p.esp!=='poli')continue;const gap=me.idx-p.s;
@@ -880,11 +880,20 @@ function policia(dt){const corre=estado==='carrera';
       if(corre&&Math.abs(gap)<14&&(me.vF||0)>VEL_MAX){p.pst='persigue';p.t=0;p.v0=(me.vF||0)*.6;aviso('¡La policía lo persigue! Iba a '+Math.round((me.vF||0)*3.6)+' km/h',2);}
       else if(corre&&p.alerta&&gap>2){p.alerta=false;p.pst='persigue';p.t=0;p.v0=(me.vF||0)*.6;aviso('¡La policía lo persigue por el choque!',2);}}
     else if(p.pst==='persigue'){
-      if(estado==='choque'&&p.t>.5&&Math.abs(gap)<150){multar(p);continue;}
+      if(estado==='choque'&&p.t>.5&&Math.abs(gap)<150){poliFreno=0;multar(p);continue;}
       if(gap<18&&p.t===0){p.v=0;}
-      else if(estado==='carrera'||estado==='choque'){if(p.t===0)p.v=Math.max(p.v0||0,(me.vF||0)*.6);p.t+=dt;const vt=clamp((me.vF||0)*1.08+3.5,18,42);p.v+=clamp(vt-p.v,-10*dt,9*dt);const i=clamp(Math.floor(p.s),0,N-1);p.s+=p.v*(Math.abs(K[i])>1/35?.85:1)*dt;p.lane+=(clamp(me.d,-RW+1,RW-1)-p.lane)*Math.min(1,dt*1.5);}
-      if(corre&&p.t>1.2&&gap>=0&&gap<7)multar(p);
-      else if(corre&&(gap>230||p.t>12)){p.pst='listo';sumarMon(15,'Se escapó de la policía','escape');aviso('¡Se escapó de la policía!',1.8);}}
+      else if(estado==='carrera'||estado==='choque'){
+        if(p.t===0){p.v=Math.max(p.v0||0,(me.vF||0)*.6);p.fa='alcanza';}
+        p.t+=dt;const vF=me.vF||0,i=clamp(Math.floor(p.s),0,N-1),cur=Math.abs(K[i])>1/35?.85:1,pl=p.len||4.5,ade=p.s-me.idx;let tl;
+        if(p.fa==='alcanza'){const vt=clamp(vF*1.1+4,18,44);p.v+=clamp(vt-p.v,-10*dt,9*dt);const sd=me.d>-RW+4.6?-3.4:3.4;tl=clamp(me.d+sd,-RW-.4,RW+.4);p.s+=p.v*cur*dt;
+          if(ade>pl+2.5){p.fa='cierra';p.tc=0;aviso('¡La policía se le cruza adelante! Frene',1.8);}}
+        else if(p.fa==='cierra'){p.tc+=dt;tl=clamp(me.d,-RW+1,RW-1);const lat=Math.abs(me.d-p.lane),g=ade-(pl+(VEH[vehId].len||4.3))/2;
+          const dFr=5+vF*vF/(2*Math.max(6,(VEH[vehId].brk||10)*.85));poliFreno=(lat<2.3&&g<dFr)?2:0;const vt=Math.max(0,vF-(g-7)*.9);if(g<16)p.v=Math.max(0,Math.min(p.v-4.5*dt,vt+1));else p.v+=clamp(vt-p.v,-7*dt,8*dt);p.s+=p.v*dt;
+          if(ade<-1&&lat>=2.3||p.tc>14){poliFreno=0;p.pst='listo';sumarMon(15,'Esquivó a la policía','escape');aviso('¡La esquivó y se escapó!',1.8);continue;}
+          if(vF<.8&&p.v<1.5&&g<35&&lat<2.6){p.fa='detenido';p.td=0;p.v=0;aviso('La policía lo detuvo',1.5);}}
+        else if(p.fa==='detenido'){poliFreno=2;p.v=0;p.td+=dt;if(p.td>1.4){poliFreno=0;multar(p);continue;}}
+        if(tl!==undefined)p.lane+=(tl-p.lane)*Math.min(1,dt*(p.fa==='cierra'?1.0:1.6));}
+      if(corre&&p.fa==='alcanza'&&(gap>230||p.t>14)){poliFreno=0;p.pst='listo';sumarMon(15,'Se escapó de la policía','escape');aviso('¡Se escapó de la policía!',1.8);}}
     else if(p.pst==='listo'){p.v=Math.max(0,p.v-12*dt);p.s+=p.v*dt;p.lane+=(p.base-p.lane)*Math.min(1,dt);}}}
 function especiales(dt){
   policia(dt);
@@ -950,7 +959,8 @@ pad.addEventListener('contextmenu',e=>e.preventDefault());
 function readKeys(){for(const k of['izq','der','gas','freno','nitro'])keys[k]=kb[k]||padKeys[k]?1:0;
   if(volId!==null&&!kb.izq&&!kb.der){keys.steer=Math.sign(volVal)*Math.pow(Math.abs(volVal),1.3);keys.analog=true;}else{keys.steer=keys.der-keys.izq;keys.analog=false;}
   if(gasAuto&&(estado==='carrera'||estado==='cuenta'))keys.gas=keys.freno?0:1;
-  if(keys.nitro&&!keys.freno)keys.gas=1;}
+  if(keys.nitro&&!keys.freno)keys.gas=1;
+  if(poliFreno&&estado==='carrera'){keys.gas=0;keys.nitro=0;keys.freno=poliFreno>1&&(me.vF||0)>.4?1:0;}}
 
 /* ---------- Sonido ---------- */
 function armarBuses(){const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.25;
@@ -1006,7 +1016,7 @@ function finIntro(){if(estado!=='intro')return;estado='cuenta';cuenta=3.2;$('sal
 function subir(){if(!AC||!sonido||!noiseBuf)return;try{const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=300;const g=AC.createGain();g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);s.connect(f).connect(g).connect(BUS.sfx);s.start(t);s.stop(t+.25);}catch(e){}}
 addEventListener('resize',()=>{if(!$('gire').classList.contains('oculto')&&innerWidth>innerHeight)empezar(true);});
 const IW=4.4,INTRO_T=5.5;let introT=0,introS=1,introF=6,introL=8;
-function empezar(conIntro){ocultar();$('toque').classList.add('oculto');$('hud').classList.remove('oculto');pad.classList.toggle('oculto',!esTactil||conIntro===true);
+function empezar(conIntro){poliFreno=0;ocultar();$('toque').classList.add('oculto');$('hud').classList.remove('oculto');pad.classList.toggle('oculto',!esTactil||conIntro===true);
   $('volante').classList.toggle('oculto',dirModo!=='deslizar');$('bIzq').classList.toggle('oculto',dirModo==='deslizar');$('bDer').classList.toggle('oculto',dirModo==='deslizar');
   $('bGas').classList.toggle('oculto',gasAuto);$('bNitro').classList.toggle('bajo',gasAuto);volId=null;volVal=0;perilla.style.display='none';
   colocar(SPAWN);if(VIVO.corre)parrilla();nuevoTrafico();parts.length=0;grietas=[];rayones=[];bolsa=-1;marcas.length=0;tCarrera=0;castigo=0;nSal=0;nCho=0;cpNext=0;cpT=[];contraT=0;me.gas=1;me.nitro=1;me.nitroOn=false;me.drift=false;me.driftA=0;me.nfx=0;me.monRun=0;me.monDet={};ponMon('monHud',0);VEF=vehEf(vehId);me.cargando=false;avisoPoca=false;for(const l of LATAS)l.on=true;grabarReset();vivoEmpezo();contar('partidas');presencia();estado='cuenta';cuenta=3.2;camInit=true;c3.zs=null;
@@ -1115,7 +1125,7 @@ function fisica(dt){
     else if(GS[i]&&Math.sign(me.d)===GS[i]&&Math.abs(me.d)>5.75)chocar('¡Chocó con la baranda!',PEN_SALIDA);
     if(me.inv<=0&&estado==='carrera'){
       const mc=v.circ.map(([o,r])=>[me.x+ca*o,me.y+sa*o,r]);
-      const objs=traffic.filter(c=>c.s>=0).map(c=>{const p=posS(c.s,c.lane);return{x:p.x,y:p.y,a:p.a+(c.dir<0?Math.PI:0),len:c.len,wid:c.wid}}).concat(WRECKS);
+      const objs=traffic.filter(c=>c.s>=0&&!(c.esp==='poli'&&c.pst!=='espera')).map(c=>{const p=posS(c.s,c.lane);return{x:p.x,y:p.y,a:p.a+(c.dir<0?Math.PI:0),len:c.len,wid:c.wid}}).concat(WRECKS);
       for(const o of objs){if(Math.hypot(o.x-me.x,o.y-me.y)>(o.len||5)/2+8)continue;const oc=Math.cos(o.a),os=Math.sin(o.a),r=o.wid/2+.05,h=o.len/2-r,nn=Math.max(1,Math.ceil(h/r));
         for(let q=-nn;q<=nn;q++){const t=h*q/nn;const cx=o.x+oc*t,cy=o.y+os*t;for(const[mx,my,mr]of mc)if(Math.hypot(cx-mx,cy-my)<r+mr){chocar('¡Choque!',PEN_CHOQUE);return;}}}
     }
@@ -1131,7 +1141,7 @@ function fisica(dt){
 let mtick=0;
 
 function trafico(dt){
-  especiales(dt);
+  especiales(dt);psPer=traffic.find(c=>c.esp==='poli'&&c.pst==='persigue')||null;
   for(const c of traffic){
     if(c.esp)continue;
     let v=c.v*cuesta(c);
@@ -1139,6 +1149,7 @@ function trafico(dt){
     const i=clamp(Math.floor(c.s),0,N-1);if(Math.abs(K[i])>1/35)v*=.7;
     {let bg=1e9,bv=0;for(const o of traffic){if(o===c||o.s<0||o.esp==='poli')continue;if(Math.abs((o.lane||0)-(c.lane||0))>2)continue;const ad=(o.s-c.s)*c.dir;if(ad<=0)continue;const g=ad-((o.len||4)+(c.len||4))/2;const gg=o.dir!==c.dir?g-40:g;if(gg<bg){bg=gg;bv=o.dir===c.dir?(o.vAct??o.v):0;}}
      if(bg<16){v=Math.min(v,Math.max(0,bv-(bg<6?2:0)));if(bg<1.5)v=0;}}
+    if(c.dir<0){const ps=psPer;if(ps&&Math.abs(c.s-ps.s)<170){c.lane+=(-(RW+.9)-c.lane)*Math.min(1,dt*1.5);v=Math.min(v,5);}else if(c.lane<-2.1)c.lane+=(-2.05-c.lane)*Math.min(1,dt*1.2);}
     c.vAct=v;
     if(c.dir>0&&estado!=='menu'){const gap=c.s-me.idx;if(gap<0&&gap>-(c.len/2+9)&&Math.abs(me.d-LANE)<2.4)v=Math.min(v,Math.max(0,(me.vF||0)-1));}
     c.s+=c.dir*v*dt;c.brake=v<c.v*.9;
@@ -2083,7 +2094,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='1.44';const VERSION_JUEGO='20261225165327';
+const VERSION_NUM='1.45';const VERSION_JUEGO='20261225183611';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
