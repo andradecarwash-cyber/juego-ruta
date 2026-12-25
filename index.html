@@ -170,7 +170,7 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 #pGaraje{justify-content:flex-end}
 .garPanel{background:linear-gradient(180deg,rgba(10,22,14,.82),rgba(6,14,9,.92));border-radius:22px;padding:14px 16px 16px;box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:8px}
 .garTabs{display:flex;gap:6px;background:rgba(255,255,255,.07);border-radius:14px;padding:4px}
-.garTabs.vt8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.vt8 .vtab{min-height:32px;font-size:14px;letter-spacing:.3px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt8 .vtab.bloq{color:rgba(255,255,255,.4)}.vt8 .vtab.bloq::before{content:'🔒';font-style:normal;font-size:10px;margin-right:2px}
+.garTabs.vt8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.vseg{grid-column:span 2;min-height:30px;border:0;border-radius:10px;background:rgba(0,0,0,.25);font:800 italic 15px "Barlow Condensed",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6)}.vseg[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 -3px 0 #ffd84a}.vt8 .vtab{min-height:32px;font-size:14px;letter-spacing:.3px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt8 .vtab.bloq{color:rgba(255,255,255,.4)}.vt8 .vtab.bloq::before{content:'🔒';font-style:normal;font-size:10px;margin-right:2px}
 .compraInfo{display:block;margin-top:4px;font:700 13px Barlow,sans-serif;color:#ffd84a}#jugar.comprar{background:linear-gradient(#ffd84a,#e0a526);flex-direction:column;line-height:1.05;font-size:22px}#jugar.comprar small{display:block;font:700 12px Barlow,sans-serif;letter-spacing:0;text-transform:none;margin-top:2px}#jugar.falta{filter:grayscale(.7);opacity:.75}
 .vtab{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font:800 italic 19px "Barlow Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7)}
 .vtab[aria-pressed=true]{background:var(--sol);color:#1a1300}
@@ -1856,9 +1856,14 @@ function tieneRec(v){for(const t of TRAMOS)if(getRec(v,t.n)!=null)return true;re
 function tiene(v){if(!COMPRA[v])return true;const m=tv(v);return !!m.comprado;}
 (function heredar(){let c=false;for(const v in COMPRA){const m=tv(v);if(m.comprado)continue;if(tieneRec(v)||(m.mon|0)>0||MEJ.some(([k])=>(m[k]|0)>0)){m.comprado=true;c=true;}}if(c)guardarTaller();})();
 function comprar(v){const c=COMPRA[v];if(!c||tiene(v))return;const pg=tv(c[1]);if(!tiene(c[1])||pg.mon<c[0])return;pg.mon-=c[0];tv(v).comprado=true;guardarTaller();try{audioStart();sLata();}catch(e){}flash('¡'+VNOM[v]+' es suyo!',1.4,true);pintarMenu();}
-function hacerTabs(){if(!document.createElement)return;for(const[cid,pre,fn]of[['vTabs','v',v=>{vehId=v;guardarPrefs();pintarMenu();}],['tbTabs','tb',v=>{tbVeh=v;pintarTabla();}],['slTabs','sl',null]]){const box=$(cid);if(!box||!box.appendChild)continue;box.innerHTML='';
+const ULT={c:'carro',m:'moto'};function segDe(v){return esMoto(v)?'m':'c';}
+function pintarSeg(pre,sel){for(const g of['c','m']){const b=$(pre+'Seg'+g);if(b&&b.setAttribute)b.setAttribute('aria-pressed',segDe(sel)===g);}for(const v of VEHS){const b=$(pre+VIDS[v]);if(b&&b.style)b.style.display=segDe(v)===segDe(sel)?'':'none';}}
+function hacerTabs(){if(!document.createElement)return;for(const[cid,pre,fn]of[['vTabs','v',v=>{vehId=v;ULT[segDe(v)]=v;guardarPrefs();pintarMenu();}],['tbTabs','tb',v=>{tbVeh=v;pintarTabla();}],['slTabs','sl',null]]){const box=$(cid);if(!box||!box.appendChild)continue;box.innerHTML='';
+  for(const[g,txt]of[['c','Carros'],['m','Motos']]){const b=document.createElement('button');b.className='vseg';b.id=pre+'Seg'+g;b.textContent=txt;b.onclick=()=>{
+    if(pre==='tb'){tbVeh=segDe(tbVeh)===g?tbVeh:(g==='m'?'moto':'carro');pintarTabla();}
+    else{if(segDe(vehId)===g)return;const nv=tiene(ULT[g])?ULT[g]:(g==='m'?'moto':'carro');vehId=nv;guardarPrefs();pintarMenu();if(pre==='sl'){try{escribir();pintarSala();}catch(e){}}}};box.appendChild(b);}
   for(const v of VEHS){const b=document.createElement('button');b.className='vtab';b.id=pre+VIDS[v];b.textContent=VNOM[v];b.setAttribute('aria-pressed','false');if(fn)b.onclick=()=>fn(v);box.appendChild(b);}}}
-hacerTabs();if(!tiene(vehId))vehId=esMoto(vehId)?'moto':'carro';
+hacerTabs();if(!tiene(vehId))vehId=esMoto(vehId)?'moto':'carro';ULT[segDe(vehId)]=vehId;
 let monPopT=null;
 function popMon(txt,neg){const p=$('monPop');if(!p)return;p.textContent=txt;p.classList.toggle('neg',!!neg);p.classList.add('on');clearTimeout(monPopT);monPopT=setTimeout(()=>p.classList.remove('on'),1800);}
 function sumarMon(n,motivo,clave){me.monRun=(me.monRun||0)+n;const d=me.monDet||(me.monDet={});d[clave]=d[clave]||{n:0,c:0,m:motivo};d[clave].n++;d[clave].c+=n;
@@ -1909,7 +1914,7 @@ function msgTabla(){if(navigator.onLine===false)return SIN_RED;return TABLA.esta
 function tablaGuardada(k){if(TABLA.cache[k])return TABLA.cache[k];try{const L=JSON.parse(lsG('rutaCB.tabla.'+k)||'null');if(Array.isArray(L)){TABLA.cache[k]=L;return L;}}catch(e){}return null;}
 addEventListener('online',()=>{if(!TABLA.fs){TABLA.estado='cargando';tablaIniciar();}else subirPendientes();});
 let tbVeh='carro';
-function pintarTabla(){for(const v of VEHS){const b=$('tb'+VIDS[v]);if(b)b.setAttribute('aria-pressed',tbVeh===v);}
+function pintarTabla(){for(const v of VEHS){const b=$('tb'+VIDS[v]);if(b)b.setAttribute('aria-pressed',tbVeh===v);}pintarSeg('tb',tbVeh);
   $('tbNivel').textContent=(tramo.completa?'':tramo.lbl+': ')+tramo.nom+' · '+(tramo.L/1000).toFixed(1)+' km';const box=$('tbLista'),n=tramo.n,v=tbVeh;
   const c=tablaGuardada(n+'-'+v);box.innerHTML=c?filasTabla(c,10,true):'<li class="vacio">'+msgTabla()+'</li>';$('tbMsg').textContent=TABLA.fs&&navigator.onLine!==false?'':SIN_RED;
   if(TABLA.fs)tablaLeer(n,v).then(L=>{if(tramo.n===n&&tbVeh===v)box.innerHTML=filasTabla(L,10,true);}).catch(()=>{if(!c)box.innerHTML='<li class="vacio">No se pudo cargar la tabla. Revise su internet.</li>';});}
@@ -2014,7 +2019,7 @@ function parrilla(){const L=presentes();let k=L.findIndex(j=>j.id===jugId);if(k<
 function pintarSala(){if(!VIVO.code||$('salaCapa').classList.contains('oculto'))return;const L=presentes(),host=anfitrion()===jugId,s=VIVO.sala||{nivel:tramo.n};
   $('slCod').textContent=VIVO.code;const t=TRAMOS[(s.nivel||1)-1]||tramo;$('slNivel').textContent=(t.completa?'':t.lbl+': ')+t.nom+' · '+(t.L/1000).toFixed(1)+' km';
   $('slNivMenos').classList.toggle('oculto',!host);$('slNivMas').classList.toggle('oculto',!host);
-  for(const v of VEHS){const b=$('sl'+VIDS[v]);if(b){b.setAttribute('aria-pressed',vehId===v);b.classList.toggle('bloq',!tiene(v));}}
+  for(const v of VEHS){const b=$('sl'+VIDS[v]);if(b){b.setAttribute('aria-pressed',vehId===v);b.classList.toggle('bloq',!tiene(v));}}pintarSeg('sl',vehId);
   const est=j=>j.est==='corre'&&j.ronda===VIVO.ronda?'Corriendo':j.est==='meta'?'Viendo resultados':'Listo';
   $('slLista').innerHTML=L.map((j,k)=>'<li'+(j.id===jugId?' class="yo"':'')+'><i>'+(k===0?'<svg viewBox="0 0 64 34" class="coronita" aria-label="Creó la sala"><path d="M4 30 2 8l14 10L32 2l16 16L62 8l-2 22z" fill="#ffd84a"/></svg>':'')+'</i><span>'+escH(j.nombre)+'<small>'+vehNom(j.veh)+'</small></span><b class="slEst">'+est(j)+'</b></li>').join('');
   const todos=L.every(j=>j.est==='sala'||(j.est==='corre'&&j.ronda<VIVO.ronda)),pocos=L.length<2;
@@ -2120,7 +2125,7 @@ function pintarGaraje(){const v=VDAT[vehId];$('garNom').textContent=v.nom;$('gar
    else if(j.classList.contains('comprar')){j.classList.remove('comprar','falta');j.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>¡A correr!';}}}
 const PASOS={inicio:'',niveles:'Escoja la ruta',garaje:'Garaje'};
 function setVista(v){menuVista=v;$('menu').dataset.v=v;$('mPaso').textContent=PASOS[v];camInit=true;c3.init=true;c3.zs=null;if(v==='niveles'){dirMenu=tramo.dir;}if(v==='garaje'){orbA=.9;orbT=0;}pintarMenu();}
-function pintarMenu(){for(const v of VEHS){const b=$('v'+VIDS[v]);if(b){b.setAttribute('aria-pressed',vehId===v);b.classList.toggle('bloq',!tiene(v));}}
+function pintarMenu(){for(const v of VEHS){const b=$('v'+VIDS[v]);if(b){b.setAttribute('aria-pressed',vehId===v);b.classList.toggle('bloq',!tiene(v));}}pintarSeg('v',vehId);
   $('mNoche').setAttribute('aria-pressed',noche);$('mNoche').querySelector('span').textContent=noche?'Noche':'Día';opt('nocheOpt',noche?'Noche':'Día',noche);
   $('tBaja').setAttribute('aria-selected',dirMenu==='baja');$('tSube').setAttribute('aria-selected',dirMenu==='sube');
   $('nivDir').textContent=dirMenu==='baja'?'Bajando de Ciudad Barrios a Chapeltique':'Subiendo de Chapeltique a Ciudad Barrios';
@@ -2157,7 +2162,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='1.48';const VERSION_JUEGO='20261225193657';
+const VERSION_NUM='1.49';const VERSION_JUEGO='20261225194301';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
