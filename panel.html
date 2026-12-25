@@ -71,7 +71,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
     <ul id="hoy"></ul>
   </section>
   <section class="card">
-    <h2>Últimos 14 días</h2>
+    <h2>Por día</h2>
     <table><thead><tr><th>Día</th><th>Aperturas</th><th>Teléfonos</th><th>Carreras</th></tr></thead><tbody id="dias"></tbody><tfoot><tr id="tot"></tr></tfoot></table>
     <p class="nota">Aperturas: veces que se abrió el juego. Teléfonos: aparatos distintos ese día. Carreras: carreras empezadas, solo o en vivo.</p>
   </section>
@@ -105,7 +105,8 @@ function pintarOnline(){const now=Date.now();const act=ONL.filter(o=>now-o.ms<15
   $('ahora').innerHTML=act.length?act.map(o=>'<li><span class="dot"></span><b>'+esc(o.nombre||'Sin nombre')+'</b><i>'+esc(VNOM[o.veh]||'')+' · '+esc(donde(o))+'</i></li>').join(''):'<p class="vacio">Nadie está jugando en este momento.</p>';
   $('hoy').innerHTML=dia.length?dia.map(o=>'<li><b>'+esc(o.nombre||'Sin nombre')+'</b><i>'+hace(now-o.ms)+'</i></li>').join(''):'<p class="vacio">Nadie en las últimas 24 horas.</p>';}
 function escucharOnline(){if(unOnline)unOnline();unOnline=db.collection('ruta_online').orderBy('t','desc').limit(100).onSnapshot(q=>{ver('datos');ONL=[];q.forEach(d=>{const o=d.data();if(o.t&&o.t.toMillis)ONL.push(Object.assign(o,{ms:o.t.toMillis()}));});pintarOnline();},e=>{if(e&&e.code==='permission-denied')ver('config');else{ver('datos');$('ahora').innerHTML='<p class="vacio err">No se pudo leer. Revise su internet.</p>';}});}
-function leerDias(){const L=dias(14);let T=[0,0,0];
+const INICIO='2026-12-24';
+function leerDias(){const L=dias(14).filter(d=>d>=INICIO);let T=[0,0,0];
   Promise.all(L.map(d=>Promise.all([db.collection('ruta_stats').doc(d).get(),db.collection('ruta_stats').doc(d).collection('disp').get()]).then(([s,q])=>{const x=s.exists?s.data():{};return[d,x.aperturas||0,q.size,x.partidas||0];})))
    .then(R=>{$('dias').innerHTML=R.map(([d,a,t,p])=>{T[0]+=a;T[1]+=t;T[2]+=p;return'<tr><td>'+esc(fechaTxt(d))+'</td><td>'+a+'</td><td>'+t+'</td><td>'+p+'</td></tr>';}).join('');$('tot').innerHTML='<td>Total</td><td>'+T[0]+'</td><td>'+T[1]+'</td><td>'+T[2]+'</td>';})
    .catch(e=>{if(e&&e.code==='permission-denied')ver('config');});}
