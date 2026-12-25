@@ -976,9 +976,10 @@ function fisica(dt){
   const gas=ctrl&&keys.gas&&me.gas>0,fr=(ctrl&&keys.freno)||estado==='fin';
   const nit=gas&&keys.nitro&&!keys.freno&&(me.nitro??1)>.005;if(nit&&!me.nitroOn)sNitro();me.nitroOn=nit;
   if(nit){me.nitro=Math.max(0,me.nitro-dt/4);maxV*=1.28;}else if(ctrl)me.nitro=Math.min(1,(me.nitro??1)+dt*.05);
-  if(gas&&vF>=-0.5)vF+=v.acc*(nit?1.7:1)*Math.max(0,1-vF/maxV)*dt;
+  if(gas&&vF<0)vF=Math.min(0,vF+Math.max(v.brk,8)*dt);
+  if(gas&&vF>=0)vF+=v.acc*(nit?1.7:1)*Math.max(0,1-vF/maxV)*dt;
   if(fr){if(vF>0.3)vF=Math.max(0,vF-v.brk*dt);else if(ctrl&&keys.freno&&!keys.gas)vF=Math.max(-5,vF-3*dt);}
-  vF-=9.8*G*dt;
+  const quieto=!gas&&!(ctrl&&keys.freno)&&Math.abs(vF)<1.2;if(!quieto)vF-=9.8*G*dt;
   const drag=(.25+.0011*vF*vF+extra*(Math.abs(vF)>1?1:0))*dt;
   if(vF>0)vF=Math.max(0,vF-drag);else if(vF<0)vF=Math.min(0,vF+drag);
   if(vF>maxV)vF-=Math.min(vF-maxV,6*dt);
@@ -1292,7 +1293,7 @@ function nocheCapa(){const w=cv.width,h=cv.height;if(nc.width!==w||nc.height!==h
 function deportivo3D(x,y,a,brake,zb){zb=zb||0;sombra(x,y,a,zb,4.4,1.9);malla3D(modelo('deportivo'),x,y,a,zb,{col:VEH.deportivo.col,brake});luces(x,y,a,4.4,1.52,zb+.5,brake);}
 function rally3D(x,y,a,brake,zb){zb=zb||0;sombra(x,y,a,zb,4.3,1.8);malla3D(modelo('rally'),x,y,a,zb,{col:VEH.carro.col,brake});}
 function moto3D(p,lean,brake,caida,solo,ang,x,y,z,pilotoA){if(x==null){x=me.x;y=me.y;}if(z==null)z=zAt(x,y,me.idx);if(ang==null)ang=me.a;
-  sombra(x,y,ang,z,1.9,.5);malla3D(modelo('moto'),x,y,ang,z,{col:VEH.moto.col,brake,roll:caida?1.35:lean*.55,pilotoA:solo?0:pilotoA});}
+  sombra(x,y,ang,z,1.9,.5);malla3D(modelo('moto'),x,y,ang,z,{col:VEH.moto.col,brake,roll:caida?1.35:-lean*.55,pilotoA:solo?0:pilotoA});}
 const SP=[],VAL=[];
 function persona3D(p,t){const s=p[2];if(s<.5)return;const w=Math.sin(t*9);ctx.save();ctx.translate(p[0],p[1]);ctx.scale(s,s);
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,.35,.08,0,0,7);ctx.fill();
@@ -1873,7 +1874,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_JUEGO='20261224225828';
+const VERSION_JUEGO='20261225002835';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 setTimeout(buscarVersion,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(estado==='menu'||estado==='pausa'))buscarVersion();});
