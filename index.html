@@ -493,7 +493,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
   <div id="taller" class="oculto" role="dialog" aria-modal="true" aria-labelledby="taTit">
     <div class="ajCaja taCaja">
       <div class="ajCab"><h2 id="taTit">Taller</h2><span class="mon" id="taMon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd84a" stroke="#a87a00" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#a87a00" stroke-width="1.6"/></svg><b>0</b></span><button class="ico" id="taCerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button></div>
-      <p class="taNota">Cada vehículo tiene sus propias monedas: lo que gana con este vehículo solo sirve para mejorarlo a él. Gane monedas al terminar rutas. Recibe más si llega sin choques, si hace récord, por cada drift bueno y por cada bus, camión o rastra que rebase.</p>
+      <p class="taNota">Cada vehículo tiene sus propias monedas: lo que gana con este vehículo solo sirve para mejorarlo a él. Gane monedas al terminar rutas. Recibe más si llega sin choques, si hace récord, por cada drift bueno y si se escapa de la policía.</p>
       <div class="mejoras" id="mejoras"></div>
       <h3>Pintura</h3>
       <div class="pintura" id="pintura"></div>
@@ -1175,7 +1175,6 @@ function trafico(dt){
   for(const c of traffic){
     if(c.esp)continue;
     let v=c.v*cuesta(c);
-    if(estado==='carrera'&&c.dir>0&&c.len>6&&c.s>0){const rel=me.idx-c.s;if(rel<-c.len/2-2)c.adel=true;else if(c.adel&&rel>c.len/2+3){c.adel=false;sumarMon(8,'Rebasó '+(c.type==='bus'?'un bus':c.type==='rastra'?'una rastra':'un camión'),c.type);}}
     const i=clamp(Math.floor(c.s),0,N-1);if(Math.abs(K[i])>1/35)v*=.7;
     {let bg=1e9,bv=0;for(const o of traffic){if(o===c||o.s<0||o.esp==='poli'&&o.pst==='espera')continue;if(Math.abs((o.lane||0)-(c.lane||0))>2)continue;const ad=(o.s-c.s)*c.dir;if(ad<=0)continue;const g=ad-((o.len||4)+(c.len||4))/2;const gg=o.dir!==c.dir?g-40:g;if(gg<bg){bg=gg;bv=o.dir===c.dir?(o.vAct??o.v):0;}}
      if(bg<16){v=Math.min(v,Math.max(0,bv-(bg<6?2:0)));if(bg<1.5)v=0;}}
@@ -1899,7 +1898,7 @@ function sumarMon(n,motivo,clave){me.monRun=(me.monRun||0)+n;const d=me.monDet||
 function ponMon(id,v){const e=$(id);const b=e&&e.querySelector&&e.querySelector('b');if(b)b.textContent=v;}
 function detMon(fijos){const it=fijos.filter(x=>x[1]>0).map(([t,c])=>'<em>'+t+' <i>+'+c+'</i></em>');const N={drift:['drift','drifts'],bus:['bus','buses'],camion:['camión','camiones'],rastra:['rastra','rastras']};
   {const e=(me.monDet||{}).escape;if(e)it.push('<em>Se escapó de la policía'+(e.n>1?' ×'+e.n:'')+' <i>+'+e.c+'</i></em>');const mu=(me.monDet||{}).multa;if(mu)it.push('<em>Multa de tránsito'+(mu.n>1?' ×'+mu.n:'')+' <i class="neg">−'+mu.c+'</i></em>');}
-  for(const k of['drift','bus','camion','rastra']){const d=(me.monDet||{})[k];if(!d)continue;const nm=N[k];it.push('<em>'+(k==='drift'?d.n+' '+(d.n>1?nm[1]:nm[0]):'Rebasó '+d.n+' '+(d.n>1?nm[1]:nm[0]))+' <i>+'+d.c+'</i></em>');}
+  for(const k of['drift']){const d=(me.monDet||{})[k];if(!d)continue;const nm=N[k];it.push('<em>'+(k==='drift'?d.n+' '+(d.n>1?nm[1]:nm[0]):'Rebasó '+d.n+' '+(d.n>1?nm[1]:nm[0]))+' <i>+'+d.c+'</i></em>');}
   return it.length?'<span class="det">'+it.join('')+'</span>':'';}
 function ganarMonedas(n){n=Math.max(0,Math.round(n));if(!n)return 0;const m=tv(vehId);m.mon+=n;guardarTaller();return n;}
 /* Cada vehículo tiene sus monedas; las que había antes de separarlas se quedan en el Rally */
@@ -2189,7 +2188,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='1.50';const VERSION_JUEGO='20261225204001';
+const VERSION_NUM='1.51';const VERSION_JUEGO='20261225204501';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
