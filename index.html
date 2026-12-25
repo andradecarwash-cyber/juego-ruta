@@ -353,6 +353,12 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
 .finMon .det{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
 .finMon .det em{font:600 13px Barlow,sans-serif;font-style:normal;color:#fff;background:rgba(255,255,255,.09);border-radius:8px;padding:3px 8px}
 .finMon .det em i{font-style:normal;color:#ffd84a;font-weight:800}
+.tcard.bloq .mapa,.tcard.bloq .num,.tcard.bloq .nom,.tcard.bloq .ruta2{filter:grayscale(.85);opacity:.5}
+.tcard .candado{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#ffd84a}
+.tcard .candado svg{width:24px;height:24px}
+.tcard .chips em.falta{background:rgba(255,216,74,.16);color:#ffd84a}
+.tcard.tiembla{animation:tiembla .4s}
+@keyframes tiembla{0%,100%{translate:0}20%{translate:-6px}40%{translate:6px}60%{translate:-4px}80%{translate:4px}}
 </style>
 </head>
 <body>
@@ -1002,7 +1008,7 @@ function sinGasolina(){estado='fin';finT=0;{const g=ganarMonedas(me.monRun||0);$
   $('rTotal').textContent=fmt(tCarrera+castigo);$('rPen').textContent='+'+castigo+' s';$('rPenTxt').textContent=nSal+' salidas, '+nCho+' choques';
   $('rRec').textContent=fmt(getRec(vehId));$('rRecTxt').textContent='Récord en '+VEH[vehId].nombre.toLowerCase();$('sigNivel').classList.add('oculto');$('finTabla').innerHTML='';vivoLlego(-1);if(VIVO.corre)pintarVivoFin();finBotones();
   setTimeout(()=>{if(estado==='fin'){$('fin').classList.remove('oculto');pad.classList.add('oculto');}},1400);}
-function llegar(){estado='fin';finT=0;const total=tCarrera+castigo,rec=getRec(vehId);let nuevo=false;if(rec==null||total<rec){setRec(vehId,total);nuevo=true;guardarFantasma(total);}vivoLlego(total);
+function llegar(){estado='fin';finT=0;marcarPasada(tramo.n);const total=tCarrera+castigo,rec=getRec(vehId);let nuevo=false;if(rec==null||total<rec){setRec(vehId,total);nuevo=true;guardarFantasma(total);}vivoLlego(total);
   $('rTotal').textContent=fmt(total);$('rPen').textContent='+'+castigo+' s';$('rPenTxt').textContent=nSal+' salidas, '+nCho+' choques';
   $('rRec').textContent=fmt(getRec(vehId));$('rRecTxt').textContent='Récord en '+VEH[vehId].nombre.toLowerCase();
   $('nuevo').textContent=nuevo?(rec==null?'Primer tiempo guardado':'¡Nuevo récord! Le bajó '+(rec-total).toFixed(1)+' s'):'Le faltaron '+(total-rec).toFixed(1)+' s para su récord';
@@ -1941,12 +1947,20 @@ function visitaInicio(){contar('aperturas');marcarTelefono();presencia();}
 setInterval(()=>{if(Date.now()-presT>55000)presencia();},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-presT>20000)presencia();});
 let dirMenu='baja';
+/* Rutas bloqueadas: cada una se abre al terminar la anterior (bajada 1-4 y su completa; subida 5-8 se abre al terminar la Ruta 4) */
+const REQ={2:1,3:2,4:3,5:4,6:4,7:6,8:7,9:8,10:9};
+const CANDADO='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg>';
+function pasadas(){try{const a=JSON.parse(lsG('rutaCB.pasadas')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function marcarPasada(n){const a=pasadas();if(!a.includes(n)){a.push(n);lsS('rutaCB.pasadas',JSON.stringify(a));}}
+function pasada(n){if(pasadas().includes(n))return true;for(const v of['carro','deportivo','moto'])if(getRec(v,n)!=null)return true;return false;}
+function abierta(t){const r=REQ[t.n];return !r||pasada(r);}
 function etiqueta(t){if(t.completa)return'<small>Ruta</small>Completa';return(t.dir==='baja'?'<small>Ruta</small>'+t.n:'<small>Ruta · subida</small>'+(t.n-1));}
 function pintarTramos(){const box=$('tramos');box.innerHTML='';let sel=null;
-  for(const t of TRAMOS){if(t.dir!==dirMenu)continue;const b=document.createElement('button');b.className='tcard'+(t.completa?' full':'');b.setAttribute('aria-pressed',t===tramo);
-    const r=getRec(vehId,t.n);
-    b.innerHTML=mapaTramo(t)+'<span class="num">'+etiqueta(t)+'</span><span class="cuerpo"><span class="nom">'+t.nom+'</span><span class="ruta2">'+t.de+' → '+t.a+'</span><span class="chips"><em>'+(t.L/1000).toFixed(1)+' km</em><em class="'+(r!=null?'oro':'')+'">'+TROFEO+(r!=null?fmt(r):'Sin récord')+'</em></span></span>';
-    b.onclick=()=>{if(t!==tramo){cargarTramo(t);demoS=SPAWN;camInit=true;}pintarMenu();};box.appendChild(b);if(t===tramo)sel=b;}
+  for(const t of TRAMOS){if(t.dir!==dirMenu)continue;const ab=abierta(t),b=document.createElement('button');b.className='tcard'+(t.completa?' full':'')+(ab?'':' bloq');b.setAttribute('aria-pressed',t===tramo);
+    const r=getRec(vehId,t.n),req=TRAMOS[(REQ[t.n]||1)-1];
+    b.innerHTML=mapaTramo(t)+'<span class="num">'+etiqueta(t)+'</span>'+(ab?'':'<span class="candado">'+CANDADO+'</span>')+'<span class="cuerpo"><span class="nom">'+t.nom+'</span><span class="ruta2">'+t.de+' → '+t.a+'</span><span class="chips"><em>'+(t.L/1000).toFixed(1)+' km</em>'+(ab?'<em class="'+(r!=null?'oro':'')+'">'+TROFEO+(r!=null?fmt(r):'Sin récord')+'</em>':'<em class="falta">Termine la '+req.lbl+'</em>')+'</span></span>';
+    if(!ab)b.setAttribute('aria-label',t.lbl+' bloqueada. Termine la '+req.lbl+' para abrirla.');
+    b.onclick=()=>{if(!ab){b.classList.remove('tiembla');void b.offsetWidth;b.classList.add('tiembla');return;}if(t!==tramo){cargarTramo(t);demoS=SPAWN;camInit=true;}pintarMenu();};box.appendChild(b);if(t===tramo)sel=b;}
   if(sel)setTimeout(()=>{try{sel.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(e){}},30);}
 function pintarGaraje(){const v=VDAT[vehId];$('garNom').textContent=v.nom;$('garDesc').textContent=v.desc;
   const tm=tv(vehId),MK={Velocidad:'motor',Agarre:'llantas',Agilidad:'manejo',Frenos:'frenos'};$('barras').innerHTML=v.st.map(([n,k])=>{const l=tm[MK[n]]|0;return '<div class="barra"><span>'+n+'</span><span class="seg">'+Array.from({length:13},(_,i)=>'<i'+(i<k?' class="on"':i<k+l?' class="mej"':'')+'></i>').join('')+'</span><b>'+(k*10+l*4)+'</b></div>'}).join('');ponMon('garMon',TALLER.mon|0);
@@ -1967,7 +1981,7 @@ $('vCarro').onclick=()=>{vehId='carro';guardarPrefs();pintarMenu();};$('vDep').o
 $('mNoche').onclick=$('nocheOpt').onclick=()=>{noche=!noche;guardarPrefs();pintarMenu();};
 $('vMoto').onclick=()=>{vehId='moto';guardarPrefs();pintarMenu();};
 $('tBaja').onclick=()=>{dirMenu='baja';if(tramo.dir!=='baja'){cargarTramo(TRAMOS[0]);demoS=SPAWN;camInit=true;}pintarMenu();};
-$('tSube').onclick=()=>{dirMenu='sube';if(tramo.dir!=='sube'){cargarTramo(TRAMOS[5]);demoS=SPAWN;camInit=true;}pintarMenu();};
+$('tSube').onclick=()=>{dirMenu='sube';if(tramo.dir!=='sube'&&abierta(TRAMOS[5])){cargarTramo(TRAMOS[5]);demoS=SPAWN;camInit=true;}pintarMenu();};
 $('mJugar').onclick=()=>{audioStart();musicaMenu();if(autoCompleta&&esTactil)abrirCompleta().then(ok=>{if(!ok||!enCompleta())avisoCompleta();});setVista('niveles');};
 $('mGarajeIni').onclick=()=>setVista('garaje');
 $('mIrGaraje').onclick=()=>setVista('garaje');
@@ -1987,7 +2001,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='1.40';const VERSION_JUEGO='20261225145256';
+const VERSION_NUM='1.41';const VERSION_JUEGO='20261225145519';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
@@ -2023,7 +2037,7 @@ addEventListener('pagehide',silenciarTodo);document.addEventListener('freeze',si
 cargarTramo(TRAMOS[0]);demoS=SPAWN;
 window.claude?.hot?.snapshot?.(()=>({vehId,sonido,tramo:tramo.n}));
 function boot(d){d=d||{};if(['moto','carro','deportivo'].includes(d.vehId))vehId=d.vehId;if(typeof d.sonido==='boolean')sonido=d.sonido;
-  if(d.tramo&&TRAMOS[d.tramo-1]&&d.tramo!==1){cargarTramo(TRAMOS[d.tramo-1]);demoS=SPAWN;}dirMenu=tramo.dir;setVista('inicio');mostrarToque();tablaIniciar();requestAnimationFrame(t=>{last=t;loop(t);});}
+  if(d.tramo&&TRAMOS[d.tramo-1]&&d.tramo!==1&&abierta(TRAMOS[d.tramo-1])){cargarTramo(TRAMOS[d.tramo-1]);demoS=SPAWN;}dirMenu=tramo.dir;setVista('inicio');mostrarToque();tablaIniciar();requestAnimationFrame(t=>{last=t;loop(t);});}
 window.__juego={get estado(){return estado},chocar,llegar,sumarMon,get cpNext(){return cpNext},set cpNext(v){cpNext=v},get nCho(){return nCho},set nCho(v){nCho=v},get CPS(){return CPS},get LATAS(){return LATAS},get TANQUE(){return TANQUE},me,keys,kb,cargarTramo,TRAMOS,empezar,dibujar,get N(){return N},get FIN(){return FIN},get START(){return START},get X(){return X},get Y(){return Y},
   ang:i=>ANG[i],k:i=>K[i],radio:RAD,radioTick,radioSiguiente,setCam:m=>{camModo=m;resize();camInit=true;c3.init=true;},setVeh:v=>{vehId=v},get tramo(){return tramo},get tC(){return tCarrera},get cast(){return castigo},get nS(){return nSal},get nC(){return nCho},get traffic(){return traffic},finIntro,get deco(){return deco},get introT(){return introT},get wrecks(){return WRECKS},get ABIS(){return ABIS},get Z(){return Z},setVista,get BUS(){return BUS},get AC(){return AC}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
