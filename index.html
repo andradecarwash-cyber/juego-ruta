@@ -344,13 +344,22 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
 .pintura button span{position:absolute;bottom:-6px;right:-8px;font:800 11px Barlow,sans-serif;background:#1a1300;color:#ffd84a;border-radius:6px;padding:1px 4px}
 @media (max-width:560px){.mejoras{grid-template-columns:1fr}}
 .finMon{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px;color:#ffd84a}.finMon svg{width:22px;height:22px}.finMon b{font:800 italic 22px "Barlow Condensed",sans-serif}.finMon span{font:600 13px Barlow,sans-serif;color:#fff;opacity:.75}
+#monHud{display:flex;align-items:center;gap:5px;margin-top:3px;font:800 italic 19px "Barlow Condensed",sans-serif;color:#ffd84a;position:relative}
+#monHud svg{width:17px;height:17px}
+#monPop{position:absolute;left:100%;margin-left:8px;white-space:nowrap;background:rgba(0,0,0,.55);border-radius:9px;padding:2px 9px;font:800 italic 17px "Barlow Condensed",sans-serif;color:#9ff5ae;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s}
+#monPop.on{opacity:1;transform:none}
+#monHud.pulso b{animation:monP .5s}
+@keyframes monP{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.finMon .det{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.finMon .det em{font:600 13px Barlow,sans-serif;font-style:normal;color:#fff;background:rgba(255,255,255,.09);border-radius:8px;padding:3px 8px}
+.finMon .det em i{font-style:normal;color:#ffd84a;font-weight:800}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <div id="hud" class="oculto">
-  <div id="reloj"><div id="tiempo">0:00.0</div><div id="sub">Récord: —</div><div id="lugar"></div><div id="rival"></div><div id="avisoCP" role="status"></div></div>
+  <div id="reloj"><div id="tiempo">0:00.0</div><div id="sub">Récord: —</div><div id="lugar"></div><div id="rival"></div><div id="monHud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd84a" stroke="#a87a00" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#a87a00" stroke-width="1.6"/></svg><b>0</b><span id="monPop"></span></div><div id="avisoCP" role="status"></div></div>
   <button id="camHud" aria-label="Cambiar cámara">ATRÁS</button>
   <button id="radioHud" aria-label="Radio: otra canción"><svg viewBox="0 0 26 22" aria-hidden="true"><rect x="1" y="6" width="24" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M6 6 19 1" stroke="#fff" stroke-width="2"/><circle cx="8" cy="13.5" r="3.5" fill="#fff"/><path d="M15 11h6M15 14h6M15 17h6" stroke="#fff" stroke-width="1.6"/></svg></button>
   <button id="pausa" aria-label="Pausa">II</button>
@@ -956,7 +965,7 @@ const IW=4.4,INTRO_T=5.5;let introT=0,introS=1,introF=6,introL=8;
 function empezar(conIntro){ocultar();$('toque').classList.add('oculto');$('hud').classList.remove('oculto');pad.classList.toggle('oculto',!esTactil||conIntro===true);
   $('volante').classList.toggle('oculto',dirModo!=='deslizar');$('bIzq').classList.toggle('oculto',dirModo==='deslizar');$('bDer').classList.toggle('oculto',dirModo==='deslizar');
   $('bGas').classList.toggle('oculto',gasAuto);$('bNitro').classList.toggle('bajo',gasAuto);volId=null;volVal=0;perilla.style.display='none';
-  colocar(SPAWN);if(VIVO.corre)parrilla();nuevoTrafico();parts.length=0;grietas=[];rayones=[];bolsa=-1;marcas.length=0;tCarrera=0;castigo=0;nSal=0;nCho=0;cpNext=0;cpT=[];contraT=0;me.gas=1;me.nitro=1;me.nitroOn=false;me.drift=false;me.driftA=0;me.nfx=0;me.monRun=0;VEF=vehEf(vehId);me.cargando=false;avisoPoca=false;for(const l of LATAS)l.on=true;grabarReset();vivoEmpezo();contar('partidas');presencia();estado='cuenta';cuenta=3.2;camInit=true;c3.zs=null;
+  colocar(SPAWN);if(VIVO.corre)parrilla();nuevoTrafico();parts.length=0;grietas=[];rayones=[];bolsa=-1;marcas.length=0;tCarrera=0;castigo=0;nSal=0;nCho=0;cpNext=0;cpT=[];contraT=0;me.gas=1;me.nitro=1;me.nitroOn=false;me.drift=false;me.driftA=0;me.nfx=0;me.monRun=0;me.monDet={};ponMon('monHud',0);VEF=vehEf(vehId);me.cargando=false;avisoPoca=false;for(const l of LATAS)l.on=true;grabarReset();vivoEmpezo();contar('partidas');presencia();estado='cuenta';cuenta=3.2;camInit=true;c3.zs=null;
   if(conIntro===true){estado='intro';introT=0;introS=ABIS[SPAWN]?-ABIS[SPAWN]:(localI>=0?localS:1);introF=6;introL=8;if(localI>=0&&localI-SPAWN<30){introS=localS;introF=localI-SPAWN;introL=SW+4.2-LANE*localS*introS;}$('saltar').classList.remove('oculto');}
   $('sub').textContent='Récord: '+fmt(getRec(vehId));audioStart();radioPlay();pintarCam();}
 function ocultar(){for(const id of['menu','pausaCapa','fin','gire'])$(id).classList.add('oculto');}
@@ -988,7 +997,7 @@ function prepararGasolina(t){const L=FIN-START;TANQUE=t.completa?Math.min(L,4600
     addDeco(GASOL);LUG.push({n:'Gasolinera',i,s:sd});LUG.sort((p,q)=>p.i-q.i);}}
 function sNitro(){if(!AC||!sonido||!noiseBuf)return;try{const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(3200,t+.5);const g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.35,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.7);s.connect(f).connect(g).connect(BUS.sfx);s.start(t);s.stop(t+.75);}catch(e){}}
 function sLata(){if(!AC||!sonido)return;try{const t=AC.currentTime;for(const[f,dt]of[[660,0],[990,.08]]){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,t+dt);g.gain.exponentialRampToValueAtTime(.001,t+dt+.15);o.connect(g).connect(BUS.sfx);o.start(t+dt);o.stop(t+dt+.16);}}catch(e){}}
-function sinGasolina(){estado='fin';finT=0;{const g=ganarMonedas(me.monRun||0);$('finMon').innerHTML=COIN_SVG+'<b>+'+g+' monedas</b><span>Solo cuenta lo de drifts y rebases</span>';$('finMon').classList.toggle('oculto',!g);}flash('¡Sin gasolina!',1.4);
+function sinGasolina(){estado='fin';finT=0;{const g=ganarMonedas(me.monRun||0);$('finMon').innerHTML=COIN_SVG+'<b>+'+g+' monedas</b>'+detMon([]);$('finMon').classList.toggle('oculto',!g);}flash('¡Sin gasolina!',1.4);
   $('finTit').textContent='¡Se quedó sin gasolina!';$('nuevo').textContent='No llegó a la meta. Recoja los bidones rojos de la carretera'+(GASOL?' o pare en la gasolinera':'')+'.';
   $('rTotal').textContent=fmt(tCarrera+castigo);$('rPen').textContent='+'+castigo+' s';$('rPenTxt').textContent=nSal+' salidas, '+nCho+' choques';
   $('rRec').textContent=fmt(getRec(vehId));$('rRecTxt').textContent='Récord en '+VEH[vehId].nombre.toLowerCase();$('sigNivel').classList.add('oculto');$('finTabla').innerHTML='';vivoLlego(-1);if(VIVO.corre)pintarVivoFin();finBotones();
@@ -997,7 +1006,7 @@ function llegar(){estado='fin';finT=0;const total=tCarrera+castigo,rec=getRec(ve
   $('rTotal').textContent=fmt(total);$('rPen').textContent='+'+castigo+' s';$('rPenTxt').textContent=nSal+' salidas, '+nCho+' choques';
   $('rRec').textContent=fmt(getRec(vehId));$('rRecTxt').textContent='Récord en '+VEH[vehId].nombre.toLowerCase();
   $('nuevo').textContent=nuevo?(rec==null?'Primer tiempo guardado':'¡Nuevo récord! Le bajó '+(rec-total).toFixed(1)+' s'):'Le faltaron '+(total-rec).toFixed(1)+' s para su récord';
-  {const base=Math.round(tramo.L/100),limpio=nCho===0&&nSal===0?25:0,rc=nuevo?30:0,extra=me.monRun||0,g=ganarMonedas(base+limpio+rc+extra);const pz=['ruta '+base];if(limpio)pz.push('sin choques '+limpio);if(rc)pz.push('récord '+rc);if(extra)pz.push('drifts y rebases '+extra);$('finMon').innerHTML=COIN_SVG+'<b>+'+g+' monedas</b><span>'+pz.join(' · ')+'</span>';$('finMon').classList.remove('oculto');}
+  {const base=Math.round(tramo.L/100),limpio=nCho===0&&nSal===0?25:0,rc=nuevo?30:0,extra=me.monRun||0,g=ganarMonedas(base+limpio+rc+extra);$('finMon').innerHTML=COIN_SVG+'<b>+'+g+' monedas</b>'+detMon([['Ruta de '+(tramo.L/1000).toFixed(1)+' km',base],['Sin choques ni salidas',limpio],['Récord nuevo',rc]]);$('finMon').classList.remove('oculto');}
   $('finTit').textContent='¡Llegó a '+tramo.a+'!';
   {const nx=TRAMOS[tramo.n];$('sigNivel').classList.toggle('oculto',!(nx&&nx.dir===tramo.dir&&!nx.completa));}
   const sub=nuevo?tablaSubir(tramo.n,vehId):null;if(VIVO.corre)pintarVivoFin();else pintarFinTabla(sub);finBotones();
@@ -1025,7 +1034,7 @@ function fisica(dt){
   if(me.drift){me.dT+=dt;const gasD=gas||me.dT<.7;
     if(frK&&me.frT>.45){me.drift=false;}
     else{me.dRecto=Math.abs(me.st)<.2?me.dRecto+dt:0;
-      if(vF<8||me.dRecto>.3||sup>0||!ctrl){const bueno=me.dT>1.1&&vF>=8&&sup===0&&ctrl;me.drift=false;if(bueno){me.nitro=Math.min(1,(me.nitro??0)+.15);me.monRun=(me.monRun||0)+5;aviso('¡Buen drift! +Nitro +5 monedas',1.3);}}
+      if(vF<8||me.dRecto>.3||sup>0||!ctrl){const bueno=me.dT>1.1&&vF>=8&&sup===0&&ctrl;me.drift=false;if(bueno){me.nitro=Math.min(1,(me.nitro??0)+.15);sumarMon(5,'Drift','drift');aviso('¡Buen drift! + Nitro',1.3);}}
       else{me.dGas=gasD;if(Math.sign(me.st)===-me.dDir&&Math.abs(me.st)>.6&&me.dT>.4){me.drift=false;me.slide=true;vR+=me.dDir*vF*.18;aviso('¡Se le fue!',1);}}}}
   me.driftA=(me.driftA||0)+((me.drift?me.dDir*.45:0)-(me.driftA||0))*Math.min(1,dt*(me.drift?5:3));
   if(gas&&vF<0)vF=Math.min(0,vF+Math.max(v.brk,8)*dt);
@@ -1082,7 +1091,7 @@ function trafico(dt){
   for(const c of traffic){
     if(c.esp)continue;
     let v=c.v*cuesta(c);
-    if(estado==='carrera'&&c.dir>0&&c.len>6&&c.s>0){const rel=me.idx-c.s;if(rel<-c.len/2-2)c.adel=true;else if(c.adel&&rel>c.len/2+3){c.adel=false;me.monRun=(me.monRun||0)+8;aviso('Rebasó '+(c.type==='bus'?'un bus':c.type==='rastra'?'una rastra':'un camión')+' · +8 monedas',1.4);}}
+    if(estado==='carrera'&&c.dir>0&&c.len>6&&c.s>0){const rel=me.idx-c.s;if(rel<-c.len/2-2)c.adel=true;else if(c.adel&&rel>c.len/2+3){c.adel=false;sumarMon(8,'Rebasó '+(c.type==='bus'?'un bus':c.type==='rastra'?'una rastra':'un camión'),c.type);}}
     const i=clamp(Math.floor(c.s),0,N-1);if(Math.abs(K[i])>1/35)v*=.7;
     if(c.dir>0&&estado!=='menu'){const gap=c.s-me.idx;if(gap<0&&gap>-(c.len/2+9)&&Math.abs(me.d-LANE)<2.4)v=Math.min(v,Math.max(0,(me.vF||0)-1));}
     c.s+=c.dir*v*dt;c.brake=v<c.v*.9;
@@ -1699,7 +1708,14 @@ function guardarTaller(){lsS('rutaCB.taller',JSON.stringify(TALLER));}
 function aplicarPintura(){for(const k in VEH){const c=tv(k).col;VEH[k].col=c&&PINT.includes(c)?c:COL0[k];}}
 function vehEf(id){const b=VEH[id],m=tv(id),o=Object.assign({},b);o.maxV=b.maxV*(1+.025*m.motor);o.acc=b.acc*(1+.05*m.motor);o.grip=b.grip*(1+.03*m.llantas);if(b.slide)o.slide=b.slide*(1+.03*m.llantas);if(b.fall)o.fall=b.fall*(1+.03*m.llantas);
   o.brk=b.brk*(1+.08*m.frenos);o.steerRate=b.steerRate*(1+.06*m.manejo);o.kc=b.kc*(1+.03*m.manejo);o.tanq=1+.1*m.tanque;o.nitD=1+.12*m.nitro;o.nitR=1+.1*m.nitro;return o;}
+let monPopT=null;
+function sumarMon(n,motivo,clave){me.monRun=(me.monRun||0)+n;const d=me.monDet||(me.monDet={});d[clave]=d[clave]||{n:0,c:0,m:motivo};d[clave].n++;d[clave].c+=n;
+  ponMon('monHud',me.monRun);const p=$('monPop');if(p){p.textContent='+'+n+' '+motivo;p.classList.add('on');clearTimeout(monPopT);monPopT=setTimeout(()=>p.classList.remove('on'),1600);}
+  const hh=$('monHud');if(hh&&hh.classList){hh.classList.remove('pulso');void hh.offsetWidth;hh.classList.add('pulso');}try{sLata();}catch(e){}}
 function ponMon(id,v){const e=$(id);const b=e&&e.querySelector&&e.querySelector('b');if(b)b.textContent=v;}
+function detMon(fijos){const it=fijos.filter(x=>x[1]>0).map(([t,c])=>'<em>'+t+' <i>+'+c+'</i></em>');const N={drift:['drift','drifts'],bus:['bus','buses'],camion:['camión','camiones'],rastra:['rastra','rastras']};
+  for(const k of['drift','bus','camion','rastra']){const d=(me.monDet||{})[k];if(!d)continue;const nm=N[k];it.push('<em>'+(k==='drift'?d.n+' '+(d.n>1?nm[1]:nm[0]):'Rebasó '+d.n+' '+(d.n>1?nm[1]:nm[0]))+' <i>+'+d.c+'</i></em>');}
+  return it.length?'<span class="det">'+it.join('')+'</span>':'';}
 function ganarMonedas(n){n=Math.max(0,Math.round(n));if(!n)return 0;TALLER.mon=(TALLER.mon|0)+n;guardarTaller();return n;}
 function pintarTaller(){const m=tv(vehId),mon=TALLER.mon|0;$('taTit').textContent='Taller · '+VEH[vehId].nombre;ponMon('taMon',mon);ponMon('garMon',mon);
   const box=$('mejoras');box.innerHTML='';
@@ -1970,7 +1986,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='1.37';const VERSION_JUEGO='20261225143622';
+const VERSION_NUM='1.38';const VERSION_JUEGO='20261225144728';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
@@ -2007,7 +2023,7 @@ cargarTramo(TRAMOS[0]);demoS=SPAWN;
 window.claude?.hot?.snapshot?.(()=>({vehId,sonido,tramo:tramo.n}));
 function boot(d){d=d||{};if(['moto','carro','deportivo'].includes(d.vehId))vehId=d.vehId;if(typeof d.sonido==='boolean')sonido=d.sonido;
   if(d.tramo&&TRAMOS[d.tramo-1]&&d.tramo!==1){cargarTramo(TRAMOS[d.tramo-1]);demoS=SPAWN;}dirMenu=tramo.dir;setVista('inicio');mostrarToque();tablaIniciar();requestAnimationFrame(t=>{last=t;loop(t);});}
-window.__juego={get estado(){return estado},chocar,llegar,get cpNext(){return cpNext},set cpNext(v){cpNext=v},get nCho(){return nCho},set nCho(v){nCho=v},get CPS(){return CPS},get LATAS(){return LATAS},get TANQUE(){return TANQUE},me,keys,kb,cargarTramo,TRAMOS,empezar,dibujar,get N(){return N},get FIN(){return FIN},get START(){return START},get X(){return X},get Y(){return Y},
+window.__juego={get estado(){return estado},chocar,llegar,sumarMon,get cpNext(){return cpNext},set cpNext(v){cpNext=v},get nCho(){return nCho},set nCho(v){nCho=v},get CPS(){return CPS},get LATAS(){return LATAS},get TANQUE(){return TANQUE},me,keys,kb,cargarTramo,TRAMOS,empezar,dibujar,get N(){return N},get FIN(){return FIN},get START(){return START},get X(){return X},get Y(){return Y},
   ang:i=>ANG[i],k:i=>K[i],radio:RAD,radioTick,radioSiguiente,setCam:m=>{camModo=m;resize();camInit=true;c3.init=true;},setVeh:v=>{vehId=v},get tramo(){return tramo},get tC(){return tCarrera},get cast(){return castigo},get nS(){return nSal},get nC(){return nCho},get traffic(){return traffic},finIntro,get deco(){return deco},get introT(){return introT},get wrecks(){return WRECKS},get ABIS(){return ABIS},get Z(){return Z},setVista,get BUS(){return BUS},get AC(){return AC}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
