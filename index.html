@@ -490,7 +490,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
   <div id="taller" class="oculto" role="dialog" aria-modal="true" aria-labelledby="taTit">
     <div class="ajCaja taCaja">
       <div class="ajCab"><h2 id="taTit">Taller</h2><span class="mon" id="taMon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd84a" stroke="#a87a00" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#a87a00" stroke-width="1.6"/></svg><b>0</b></span><button class="ico" id="taCerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button></div>
-      <p class="taNota">Gane monedas al terminar rutas. Recibe más si llega sin choques, si hace récord, por cada drift bueno y por cada bus, camión o rastra que rebase.</p>
+      <p class="taNota">Cada vehículo tiene sus propias monedas: lo que gana con este vehículo solo sirve para mejorarlo a él. Gane monedas al terminar rutas. Recibe más si llega sin choques, si hace récord, por cada drift bueno y por cada bus, camión o rastra que rebase.</p>
       <div class="mejoras" id="mejoras"></div>
       <h3>Pintura</h3>
       <div class="pintura" id="pintura"></div>
@@ -1614,7 +1614,7 @@ function cabina(moto,capo){
 
 function dibujar(dt){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  if(estado==='menu'){const gar=menuVista==='garaje';demoS+=dt*(gar?0:14);if(demoS>N-40){demoS=SPAWN;camInit=true;}orbA+=dt*(gar?.32:0);
+  if(estado==='menu'){const gar=menuVista==='garaje';demoS+=dt*(gar?0:14);if(demoS>N-40){demoS=SPAWN;camInit=true;}if(gar){orbT+=dt;orbA=1.55+2.05*Math.sin(orbT*.16-.323);}
     const i=clamp(Math.floor(demoS),0,N-2),p=posS(demoS,LANE);me.x=p.x;me.y=p.y;me.idx=i;me.a=ANG[i];me.zf=0;me.crashA=0;me.roll=0;me.lat=0;me.lean=0;me.inv=0;me.cayendo=false;}
   if(camModo==='arriba')dibujarArriba(dt);else dibujar3D(dt);
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -1709,7 +1709,7 @@ const COIN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="
 let TALLER={mon:0,v:{}};
 try{const x=JSON.parse(lsG('rutaCB.taller')||'null');if(x&&typeof x.mon==='number'&&x.v)TALLER=x;}catch(e){}
 const COL0={};for(const k in VEH)COL0[k]=VEH[k].col;
-function tv(id){const m=TALLER.v[id]||(TALLER.v[id]={});for(const[k]of MEJ)m[k]=clamp(m[k]|0,0,3);if(!Array.isArray(m.cols))m.cols=[];return m;}
+function tv(id){const m=TALLER.v[id]||(TALLER.v[id]={});m.mon=Math.max(0,m.mon|0);for(const[k]of MEJ)m[k]=clamp(m[k]|0,0,3);if(!Array.isArray(m.cols))m.cols=[];return m;}
 function guardarTaller(){lsS('rutaCB.taller',JSON.stringify(TALLER));}
 function aplicarPintura(){for(const k in VEH){const c=tv(k).col;VEH[k].col=c&&PINT.includes(c)?c:COL0[k];}}
 function vehEf(id){const b=VEH[id],m=tv(id),o=Object.assign({},b);o.maxV=b.maxV*(1+.025*m.motor);o.acc=b.acc*(1+.05*m.motor);o.grip=b.grip*(1+.03*m.llantas);if(b.slide)o.slide=b.slide*(1+.03*m.llantas);if(b.fall)o.fall=b.fall*(1+.03*m.llantas);
@@ -1722,17 +1722,19 @@ function ponMon(id,v){const e=$(id);const b=e&&e.querySelector&&e.querySelector(
 function detMon(fijos){const it=fijos.filter(x=>x[1]>0).map(([t,c])=>'<em>'+t+' <i>+'+c+'</i></em>');const N={drift:['drift','drifts'],bus:['bus','buses'],camion:['camión','camiones'],rastra:['rastra','rastras']};
   for(const k of['drift','bus','camion','rastra']){const d=(me.monDet||{})[k];if(!d)continue;const nm=N[k];it.push('<em>'+(k==='drift'?d.n+' '+(d.n>1?nm[1]:nm[0]):'Rebasó '+d.n+' '+(d.n>1?nm[1]:nm[0]))+' <i>+'+d.c+'</i></em>');}
   return it.length?'<span class="det">'+it.join('')+'</span>':'';}
-function ganarMonedas(n){n=Math.max(0,Math.round(n));if(!n)return 0;TALLER.mon=(TALLER.mon|0)+n;guardarTaller();return n;}
-function pintarTaller(){const m=tv(vehId),mon=TALLER.mon|0;$('taTit').textContent='Taller · '+VEH[vehId].nombre;ponMon('taMon',mon);ponMon('garMon',mon);
+function ganarMonedas(n){n=Math.max(0,Math.round(n));if(!n)return 0;const m=tv(vehId);m.mon+=n;guardarTaller();return n;}
+/* Cada vehículo tiene sus monedas; las que había antes de separarlas se quedan en el Rally */
+if((TALLER.mon|0)>0){tv('carro').mon+=TALLER.mon|0;TALLER.mon=0;guardarTaller();}
+function pintarTaller(){const m=tv(vehId),mon=m.mon;$('taTit').textContent='Taller · '+VEH[vehId].nombre;ponMon('taMon',mon);ponMon('garMon',mon);
   const box=$('mejoras');box.innerHTML='';
   for(const[k,nom,desc]of MEJ){const l=m[k],p=PRECIOS[l],d=document.createElement('div');d.className='mejora';
     d.innerHTML='<b>'+nom+'</b><small>'+desc+'</small><span class="pips">'+[0,1,2].map(i=>'<i'+(i<l?' class="on"':'')+'></i>').join('')+'</span><button>'+(l>=3?'Completo':COIN_SVG+p)+'</button>';
     const bt=d.querySelector('button');bt.disabled=l>=3||mon<p;bt.setAttribute('aria-label',l>=3?nom+' completo':'Mejorar '+nom+' por '+p+' monedas');
-    bt.onclick=()=>{if(m[k]>=3||(TALLER.mon|0)<PRECIOS[m[k]])return;TALLER.mon-=PRECIOS[m[k]];m[k]++;guardarTaller();try{audioStart();sLata();}catch(e){}pintarTaller();pintarGaraje();};box.appendChild(d);}
+    bt.onclick=()=>{if(m[k]>=3||m.mon<PRECIOS[m[k]])return;m.mon-=PRECIOS[m[k]];m[k]++;guardarTaller();try{audioStart();sLata();}catch(e){}pintarTaller();pintarGaraje();};box.appendChild(d);}
   const pb=$('pintura');pb.innerHTML='';const actual=VEH[vehId].col;
   for(const c of PINT){const tiene=c===COL0[vehId]||m.cols.includes(c),b=document.createElement('button');b.style.background=c;if(c===actual)b.className='sel';
     b.setAttribute('aria-label',(tiene?'Pintar de este color':'Comprar este color por '+P_PINT+' monedas'));if(!tiene){b.innerHTML='<span>'+P_PINT+'</span>';if(mon<P_PINT)b.style.opacity=.45;}
-    b.onclick=()=>{if(!tiene){if((TALLER.mon|0)<P_PINT)return;TALLER.mon-=P_PINT;m.cols.push(c);}m.col=c===COL0[vehId]?null:c;guardarTaller();aplicarPintura();pintarTaller();pintarGaraje();};pb.appendChild(b);}}
+    b.onclick=()=>{if(!tiene){if(m.mon<P_PINT)return;m.mon-=P_PINT;m.cols.push(c);}m.col=c===COL0[vehId]?null:c;guardarTaller();aplicarPintura();pintarTaller();pintarGaraje();};pb.appendChild(b);}}
 aplicarPintura();
 let jugNombre=(lsG('rutaCB.nombre')||'').slice(0,20);
 let jugId=lsG('rutaCB.id');if(!jugId||!/^[A-Za-z0-9]{16}$/.test(jugId)){const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';jugId='';for(let k=0;k<16;k++)jugId+=A[Math.floor(Math.random()*A.length)];lsS('rutaCB.id',jugId);}
@@ -1946,7 +1948,7 @@ function presencia(){if(!TABLA.fs||!esSitio||document.hidden||navigator.onLine==
 function visitaInicio(){contar('aperturas');marcarTelefono();presencia();}
 setInterval(()=>{if(Date.now()-presT>55000)presencia();},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-presT>20000)presencia();});
-let dirMenu='baja';
+let dirMenu='baja',orbT=0;
 /* Rutas bloqueadas: cada una se abre al terminar la anterior (bajada 1-4 y su completa; subida 5-8 se abre al terminar la Ruta 4) */
 const REQ={2:1,3:2,4:3,5:4,6:4,7:6,8:7,9:8,10:9};
 const CANDADO='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg>';
@@ -1963,10 +1965,10 @@ function pintarTramos(){const box=$('tramos');box.innerHTML='';let sel=null;
     b.onclick=()=>{if(!ab){b.classList.remove('tiembla');void b.offsetWidth;b.classList.add('tiembla');return;}if(t!==tramo){cargarTramo(t);demoS=SPAWN;camInit=true;}pintarMenu();};box.appendChild(b);if(t===tramo)sel=b;}
   if(sel)setTimeout(()=>{try{sel.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(e){}},30);}
 function pintarGaraje(){const v=VDAT[vehId];$('garNom').textContent=v.nom;$('garDesc').textContent=v.desc;
-  const tm=tv(vehId),MK={Velocidad:'motor',Agarre:'llantas',Agilidad:'manejo',Frenos:'frenos'};$('barras').innerHTML=v.st.map(([n,k])=>{const l=tm[MK[n]]|0;return '<div class="barra"><span>'+n+'</span><span class="seg">'+Array.from({length:13},(_,i)=>'<i'+(i<k?' class="on"':i<k+l?' class="mej"':'')+'></i>').join('')+'</span><b>'+(k*10+l*4)+'</b></div>'}).join('');ponMon('garMon',TALLER.mon|0);
+  const tm=tv(vehId),MK={Velocidad:'motor',Agarre:'llantas',Agilidad:'manejo',Frenos:'frenos'};$('barras').innerHTML=v.st.map(([n,k])=>{const l=tm[MK[n]]|0;return '<div class="barra"><span>'+n+'</span><span class="seg">'+Array.from({length:13},(_,i)=>'<i'+(i<k?' class="on"':i<k+l?' class="mej"':'')+'></i>').join('')+'</span><b>'+(k*10+l*4)+'</b></div>'}).join('');ponMon('garMon',tv(vehId).mon);
   $('garNivel').textContent=tramo.lbl;$('garRec').textContent=fmt(getRec(vehId));pintarPiloto();}
 const PASOS={inicio:'',niveles:'Escoja la ruta',garaje:'Garaje'};
-function setVista(v){menuVista=v;$('menu').dataset.v=v;$('mPaso').textContent=PASOS[v];camInit=true;c3.init=true;c3.zs=null;if(v==='niveles'){dirMenu=tramo.dir;}if(v==='garaje')orbA=.9;pintarMenu();}
+function setVista(v){menuVista=v;$('menu').dataset.v=v;$('mPaso').textContent=PASOS[v];camInit=true;c3.init=true;c3.zs=null;if(v==='niveles'){dirMenu=tramo.dir;}if(v==='garaje'){orbA=.9;orbT=0;}pintarMenu();}
 function pintarMenu(){$('vCarro').setAttribute('aria-pressed',vehId==='carro');$('vMoto').setAttribute('aria-pressed',vehId==='moto');$('vDep').setAttribute('aria-pressed',vehId==='deportivo');
   $('mNoche').setAttribute('aria-pressed',noche);$('mNoche').querySelector('span').textContent=noche?'Noche':'Día';opt('nocheOpt',noche?'Noche':'Día',noche);
   $('tBaja').setAttribute('aria-selected',dirMenu==='baja');$('tSube').setAttribute('aria-selected',dirMenu==='sube');
@@ -2001,7 +2003,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='1.41';const VERSION_JUEGO='20261225145519';
+const VERSION_NUM='1.42';const VERSION_JUEGO='20261225150622';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
