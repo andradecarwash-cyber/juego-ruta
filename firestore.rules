@@ -10,7 +10,7 @@ service cloud.firestore {
         && d.keys().hasAll(['nombre', 'nivel', 'veh', 'ms', 'clave', 'creado'])
         && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 20
         && d.nivel is int && d.nivel >= 1 && d.nivel <= 10
-        && d.veh in ['carro', 'moto', 'deportivo']
+        && d.veh in ['carro', 'moto', 'deportivo', 'naked']
         && d.ms is int && d.ms >= 60000 && d.ms <= 7200000
         && d.clave == string(d.nivel) + '-' + d.veh
         && id.matches(d.clave + '_[A-Za-z0-9]{16}')
@@ -40,7 +40,7 @@ service cloud.firestore {
         && d.keys().hasOnly(['nombre', 'veh', 'x', 'y', 'a', 'v', 'idx', 'fin', 'ronda', 'est', 'entro', 't'])
         && d.keys().hasAll(['nombre', 'veh', 'x', 'y', 'a', 'v', 'idx', 'fin', 'ronda', 'est', 'entro', 't'])
         && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 20
-        && d.veh in ['carro', 'moto', 'deportivo']
+        && d.veh in ['carro', 'moto', 'deportivo', 'naked']
         && d.est in ['sala', 'corre', 'meta', 'fuera']
         && d.x is number && d.y is number && d.a is number && d.v is number
         && d.idx is int && d.fin is int && d.ronda is int && d.entro is int && d.t is int;
@@ -95,7 +95,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['nombre', 'veh', 'nivel', 'modo', 't'])
         && request.resource.data.keys().hasAll(['nombre', 'veh', 'nivel', 'modo', 't'])
         && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 20
-        && request.resource.data.veh in ['carro', 'moto', 'deportivo']
+        && request.resource.data.veh in ['carro', 'moto', 'deportivo', 'naked']
         && request.resource.data.nivel is int && request.resource.data.nivel >= 0 && request.resource.data.nivel <= 10
         && request.resource.data.modo in ['menu', 'solo', 'vivo']
         && request.resource.data.t == request.time;
