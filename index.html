@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rey de la Cuesta</title>
-<meta name="claude:search" content="Rey de la Cuesta: juego de carreras contra el reloj en la carretera real de Ciudad Barrios a Chapeltique, con las curvas trazadas del mapa. Se elige carro de rally o moto, se escoge el nivel por tramos y se maneja sin salirse ni chocar con el tráfico o carros accidentados. Tiene cámara de atrás, desde adentro con tablero y en el capó, bajadas con barranco, una cascada, una radio con música propia, controles táctiles para el celular y teclado. Guarda el mejor tiempo de cada nivel.">
+<meta name="claude:search" content="Rey de la Cuesta: juego de carreras contra el reloj en la carretera real de Ciudad Barrios a Chapeltique, con las curvas trazadas del mapa. Se elige carro de rally o moto, se escoge la ruta por tramos y se maneja sin salirse ni chocar con el tráfico o carros accidentados. Tiene cámara de atrás, desde adentro con tablero y en el capó, bajadas con barranco, una cascada, una radio con música propia, controles táctiles para el celular y teclado. Guarda el mejor tiempo de cada nivel.">
 <style>
 @font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
@@ -385,7 +385,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
     </div>
     <div class="carrusel" id="tramos"></div>
     <div class="nivPie">
-      <div class="nivSel"><b id="titulo">Nivel 1</b><span id="desc"></span></div>
+      <div class="nivSel"><b id="titulo">Ruta 1</b><span id="desc"></span></div>
       <button class="chip tablaBtn" id="mTabla"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12v2h3v3a5 5 0 0 1-5 5 6 6 0 0 1-3 2.4V18h4v3H7v-3h4v-2.6A6 6 0 0 1 8 13a5 5 0 0 1-5-5V5h3zm0 4H5v1a3 3 0 0 0 1.3 2.5A6 6 0 0 1 6 9zm12 0v2a6 6 0 0 1-.3 1.5A3 3 0 0 0 19 8V7z"/></svg>Tabla</button>
       <button class="go" id="mIrGaraje">Escoger vehículo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
@@ -403,7 +403,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
       <div class="barras" id="barras"></div>
       <div class="garInfo">
         <button class="piloto" id="mPiloto" aria-label="Cambiar nombre de piloto"><span>Piloto <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></span><b id="pilotoNom">Sin nombre</b></button>
-        <div><span>Nivel</span><b id="garNivel">Nivel 1</b></div>
+        <div><span>Ruta</span><b id="garNivel">Ruta 1</b></div>
         <div><span>Récord</span><b id="garRec">—</b></div>
       </div>
       <button class="bigPlay go2" id="jugar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>¡A correr!</button>
@@ -431,7 +431,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
       </div>
       <div id="slEspera" class="oculto">
         <div class="slCodBox"><span>Código de la sala</span><b id="slCod">----</b><button class="go" id="slCompartir">Invitar</button></div>
-        <div class="slNiv"><button class="ico" id="slNivMenos" aria-label="Nivel anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="slNivel"></span><button class="ico" id="slNivMas" aria-label="Nivel siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="slNiv"><button class="ico" id="slNivMenos" aria-label="Ruta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="slNivel"></span><button class="ico" id="slNivMas" aria-label="Ruta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         <div class="garTabs"><button class="vtab" id="slCarro" aria-pressed="true">Rally</button><button class="vtab" id="slDep" aria-pressed="false">Deportivo</button><button class="vtab" id="slMoto" aria-pressed="false">Moto</button></div>
         <ol class="lista" id="slLista"></ol>
         <p class="nota" id="slEstado" role="status"></p>
@@ -500,7 +500,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
       <div><b id="rRec">—</b><span id="rRecTxt">Récord</span></div>
     </div>
     <div class="finTabla" id="finTabla"></div>
-    <div class="fila"><button class="prim" id="sigNivel">Siguiente nivel</button><button class="prim oculto" id="aSala">Volver a la sala</button><button class="sec" id="otra">Otra vez</button><button class="sec" id="cambiar">Menú</button></div>
+    <div class="fila"><button class="prim" id="sigNivel">Siguiente ruta</button><button class="prim oculto" id="aSala">Volver a la sala</button><button class="sec" id="otra">Otra vez</button><button class="sec" id="cambiar">Menú</button></div>
   </div>
 </div>
 
@@ -545,15 +545,15 @@ for(const[n,x,y,s]of RUTA_LM){let b=0,bd=1e18;for(let i=0;i<RN;i++){const d=(RUT
 let RUTA=RUTA_B,LMI=LMI_B;
 const LUGARES=RUTA_LM.map(l=>l[0]);
 const TRAMOS=[
-  {n:1,dir:'baja',lbl:'Nivel 1',de:'Andrade Detailing',a:'Cascada El Chorrerón',nom:'Salida de Ciudad Barrios'},
-  {n:2,dir:'baja',lbl:'Nivel 2',de:'Cascada El Chorrerón',a:'Chalet El Guanacaste',nom:'Las Champas'},
-  {n:3,dir:'baja',lbl:'Nivel 3',de:'Chalet El Guanacaste',a:'Pie de la Cuesta',nom:'La bajada'},
-  {n:4,dir:'baja',lbl:'Nivel 4',de:'Pie de la Cuesta',a:'Centro de Chapeltique',nom:'Llegada a Chapeltique'},
+  {n:1,dir:'baja',lbl:'Ruta 1',de:'Andrade Detailing',a:'Cascada El Chorrerón',nom:'Salida de Ciudad Barrios'},
+  {n:2,dir:'baja',lbl:'Ruta 2',de:'Cascada El Chorrerón',a:'Chalet El Guanacaste',nom:'Las Champas'},
+  {n:3,dir:'baja',lbl:'Ruta 3',de:'Chalet El Guanacaste',a:'Pie de la Cuesta',nom:'La bajada'},
+  {n:4,dir:'baja',lbl:'Ruta 4',de:'Pie de la Cuesta',a:'Centro de Chapeltique',nom:'Llegada a Chapeltique'},
   {n:5,dir:'baja',lbl:'Bajada completa',de:'Andrade Detailing',a:'Centro de Chapeltique',nom:'Bajada completa',completa:true},
-  {n:6,dir:'sube',lbl:'Subida 1',de:'Centro de Chapeltique',a:'Pie de la Cuesta',nom:'Salida de Chapeltique'},
-  {n:7,dir:'sube',lbl:'Subida 2',de:'Pie de la Cuesta',a:'Chalet El Guanacaste',nom:'La cuesta'},
-  {n:8,dir:'sube',lbl:'Subida 3',de:'Chalet El Guanacaste',a:'Cascada El Chorrerón',nom:'Las Champas'},
-  {n:9,dir:'sube',lbl:'Subida 4',de:'Cascada El Chorrerón',a:'Andrade Detailing',nom:'Llegada a Ciudad Barrios'},
+  {n:6,dir:'sube',lbl:'Ruta 5',de:'Centro de Chapeltique',a:'Pie de la Cuesta',nom:'Salida de Chapeltique'},
+  {n:7,dir:'sube',lbl:'Ruta 6',de:'Pie de la Cuesta',a:'Chalet El Guanacaste',nom:'La cuesta'},
+  {n:8,dir:'sube',lbl:'Ruta 7',de:'Chalet El Guanacaste',a:'Cascada El Chorrerón',nom:'Las Champas'},
+  {n:9,dir:'sube',lbl:'Ruta 8',de:'Cascada El Chorrerón',a:'Andrade Detailing',nom:'Llegada a Ciudad Barrios'},
   {n:10,dir:'sube',lbl:'Subida completa',de:'Centro de Chapeltique',a:'Andrade Detailing',nom:'Subida completa',completa:true}];
 for(const t of TRAMOS){const M=t.dir==='sube'?LMI_S:LMI_B;t.L=M[t.a].i-M[t.de].i;}
 // zonas con casas (en metros de la ruta completa)
@@ -1667,7 +1667,7 @@ function tablaSubir(n,v){const seg=getRec(v,n);if(seg==null)return Promise.resol
     .then(()=>{lsS('rutaCB.pend',JSON.stringify(pendientes().filter(c=>c!==clave)));subirFantasma(n,v);return true;})
     .catch(()=>{marcar();return false;});}
 function subirPendientes(){if(!jugNombre)return;for(const c of pendientes()){const[n,v]=c.split('-');tablaSubir(+n,v);}}
-function filasTabla(L,max,fant){if(!L.length)return'<li class="vacio">Nadie ha marcado tiempo en este nivel todavía. ¡Sea el primero!</li>';
+function filasTabla(L,max,fant){if(!L.length)return'<li class="vacio">Nadie ha marcado tiempo en esta ruta todavía. ¡Sea el primero!</li>';
   let h='';const yo=L.findIndex(x=>x.yo);L.slice(0,max).forEach((x,i)=>{h+='<li'+(x.yo?' class="yo"':'')+'><i>'+(i+1)+'</i><span>'+escH(x.nombre)+'</span><b>'+fmt(x.ms/1000)+'</b>'+(fant?'<button class="fBtn" data-k="'+i+'" aria-label="Correr contra el fantasma de '+escH(x.nombre)+'">'+FANT_SVG+'Correr</button>':'')+'</li>';});
   if(yo>=max){const x=L[yo];h+='<li class="yo"><i>'+(yo+1)+'</i><span>'+escH(x.nombre)+'</span><b>'+fmt(x.ms/1000)+'</b>'+(fant?'<button class="fBtn" data-k="'+yo+'" aria-label="Correr contra su propio fantasma">'+FANT_SVG+'Correr</button>':'')+'</li>';}return h;}
 const SIN_RED='Sin conexión. Sus tiempos se guardan en el teléfono y se suben solos cuando vuelva a tener internet.';
@@ -1861,7 +1861,7 @@ function visitaInicio(){contar('aperturas');marcarTelefono();presencia();}
 setInterval(()=>{if(Date.now()-presT>55000)presencia();},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-presT>20000)presencia();});
 let dirMenu='baja';
-function etiqueta(t){if(t.completa)return'<small>Ruta</small>Completa';return(t.dir==='baja'?'<small>Nivel</small>'+t.n:'<small>Subida</small>'+(t.n-5));}
+function etiqueta(t){if(t.completa)return'<small>Ruta</small>Completa';return(t.dir==='baja'?'<small>Ruta</small>'+t.n:'<small>Ruta · subida</small>'+(t.n-1));}
 function pintarTramos(){const box=$('tramos');box.innerHTML='';let sel=null;
   for(const t of TRAMOS){if(t.dir!==dirMenu)continue;const b=document.createElement('button');b.className='tcard'+(t.completa?' full':'');b.setAttribute('aria-pressed',t===tramo);
     const r=getRec(vehId,t.n);
@@ -1871,7 +1871,7 @@ function pintarTramos(){const box=$('tramos');box.innerHTML='';let sel=null;
 function pintarGaraje(){const v=VDAT[vehId];$('garNom').textContent=v.nom;$('garDesc').textContent=v.desc;
   $('barras').innerHTML=v.st.map(([n,k])=>'<div class="barra"><span>'+n+'</span><span class="seg">'+Array.from({length:10},(_,i)=>'<i'+(i<k?' class="on"':'')+'></i>').join('')+'</span><b>'+k*10+'</b></div>').join('');
   $('garNivel').textContent=tramo.lbl;$('garRec').textContent=fmt(getRec(vehId));pintarPiloto();}
-const PASOS={inicio:'',niveles:'Escoja el nivel',garaje:'Garaje'};
+const PASOS={inicio:'',niveles:'Escoja la ruta',garaje:'Garaje'};
 function setVista(v){menuVista=v;$('menu').dataset.v=v;$('mPaso').textContent=PASOS[v];camInit=true;c3.init=true;c3.zs=null;if(v==='niveles'){dirMenu=tramo.dir;}if(v==='garaje')orbA=.9;pintarMenu();}
 function pintarMenu(){$('vCarro').setAttribute('aria-pressed',vehId==='carro');$('vMoto').setAttribute('aria-pressed',vehId==='moto');$('vDep').setAttribute('aria-pressed',vehId==='deportivo');
   $('mNoche').setAttribute('aria-pressed',noche);$('mNoche').querySelector('span').textContent=noche?'Noche':'Día';opt('nocheOpt',noche?'Noche':'Día',noche);
@@ -1907,7 +1907,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='1.35';const VERSION_JUEGO='20261225142151';
+const VERSION_NUM='1.36';const VERSION_JUEGO='20261225142637';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
