@@ -319,6 +319,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
 #nitroInd{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:3px}#nitroInd b{font:800 italic 12px "Barlow Condensed",sans-serif;color:#9fe3ff;width:16px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 #nitroInd span{display:block;width:96px;height:6px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}#nitroInd i{display:block;height:100%;width:100%;background:#5ad1ff;border-radius:3px}
 #nitroInd.on i{background:#e8f8ff;box-shadow:0 0 8px #5ad1ff}
+#verTxt{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));font:600 11px Barlow,sans-serif;color:rgba(255,255,255,.6);pointer-events:none;z-index:3;letter-spacing:.3px}
 </style>
 </head>
 <body>
@@ -348,6 +349,7 @@ html,body{background:#173d22;width:100%;height:100%;height:100dvh;margin:0;paddi
 </div>
 
 <div id="menu" data-v="inicio">
+  <div id="verTxt"></div>
   <div class="mbar">
     <button class="ico" id="mAtras" aria-label="Atrás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="paso" id="mPaso"></div>
@@ -1905,10 +1907,12 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_JUEGO='20261225141010';
+const VERSION_JUEGO='20261225141725';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
-setTimeout(buscarVersion,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(estado==='menu'||estado==='pausa'))buscarVersion();});
+function textoVersion(v){const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');if(!m)return 'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return 'Versión '+d.getDate()+' '+mes+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
+{const vt=$('verTxt');if(vt)vt.textContent=textoVersion(VERSION_JUEGO);}
+setTimeout(buscarVersion,2500);setInterval(()=>{if(!document.hidden&&(estado==='menu'||estado==='pausa'))buscarVersion();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(estado==='menu'||estado==='pausa'))buscarVersion();});
 $('nuevaVer').onclick=()=>{try{location.reload()}catch(e){}};
 
 /* ---------- Sugerencia de instalar ---------- */
